@@ -1,30 +1,19 @@
-# Write Placid site
+# Write Placid website
 
-The public, static half of Write Placid.
+This is the part of Write Placid that readers visit. It turns your writing into finished web pages. The private Studio editor is optional; the public site can run without it.
 
-Edit `site.config.json` and the Markdown under `content/`. Preserve each document’s immutable UUID `id`, stable `publicPath`, explicit `slug`, and retained `aliases`; keep `content/identity-manifest.json` consistent with the published Markdown snapshot. The build validates these fields, aliases, manifest entries, and `doc:` relationships before generating routes and redirects. See the [content identity contract](docs/content-contract.md).
+## Editing the content
 
-Set `WRITE_PLACID_SITE_URL` in deployment CI when the same template configuration is published at a real preview or demo address. That build-only value overrides the sample `url` for canonical metadata, RSS, sitemap, robots, structured data, and Webmention refreshes without turning the public demo address into an installation default. Production verification rejects `example.com` when the override is present.
+Writing lives in the `content` folder as Markdown: ordinary text with simple marks for headings, emphasis and links. `site.config.json` holds the publication's settings.
 
-Only posts with `status: published` are included in the normal build. `npm run build:staging` includes drafts for private review.
+Normal builds include published pieces. A separate staging build includes drafts for private review; keep that preview private.
 
-Published revisions may include an optional `updatedAt` frontmatter value. The article then shows a quiet “Last edited” note; first publications and untouched posts omit it.
+An optional one-line summary appears below a piece's title and can be used when the piece is shared. Without it, the first paragraph supplies the summary. A published revision can also show a quiet **Last edited** note. Image captions support text, italics and links.
 
-Documents may include an optional, single-line `dek` using safe inline Markdown. It renders below the title and becomes the article’s social and RSS summary; without one, the first body paragraph remains the fallback. The `.article-dek` class is intentionally minimally styled so installations can establish their own hierarchy.
+Each document has a permanent identifier and web address, plus records of any older addresses. Preserve those when editing. They keep existing links and references working. The [content guide](docs/content-contract.md) explains the fields and the checks that protect them.
 
-Image-title captions may contain the shared safe inline subset: plain text, italics, and links. Studio and the public HTML/RSS renderer use the same escaping and destination rules; see the [caption format](../studio/docs/caption-format.md).
+## Optional connections
 
-Set `webmentionEndpoint` in `site.config.json` to enable build-time Webmentions. `npm run refresh:webmentions` updates the checked-in cache under `data/`; readers never contact the Webmention provider directly, and a failed refresh leaves the last good cache intact.
+Webmentions let another website tell you it has linked to a piece. When enabled, those mentions are collected while the site is built. Readers do not need to contact the outside service, and a failed update keeps the last good copy.
 
-`npm run build:static-public` produces `dist/static-public`, a verified static reader without framework hydration or RSC navigation payloads. Configure its early canvas, `color-scheme`, and cross-document View Transition opt-in under `staticPublic` in `site.config.json`. The defaults are neutral white/light. An installation should set its real canvas and scheme so the browser can paint the correct background before the external stylesheet arrives. Motion timings and all visual styling remain in the installation stylesheet; no overlay background is added by the exporter.
-
-`npm run test:a11y` builds that static reader, starts the reader and Studio locally, and runs browser-level WCAG A/AA, keyboard-focus, theme-persistence, and responsive-overflow checks in Chromium. Install the test browser once with `npm exec playwright install chromium`.
-
-```bash
-npm install
-npm run dev
-npm run refresh:webmentions
-npm test
-```
-
-See the root [operator’s manual](../../docs/SETUP.md) for GitHub Pages, Studio, and Trackinghaus setup.
+The [setup guide](../../docs/SETUP.md) covers publishing and connecting the optional editor and reading report. The [technical reference](TECHNICAL.md) contains local preview commands, export settings and development checks. Those checks help find problems; they are not a blanket guarantee of accessibility.

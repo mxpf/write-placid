@@ -1,10 +1,9 @@
-# Google Docs bridge
+# Connecting Studio to Google Docs
 
-This private Apps Script lets Studio read and write native Google Docs in a folder you choose. The browser never receives its shared secret.
+This optional connection lets Write Placid Studio read and write Google Docs in a folder you choose. It is intended for working drafts in a dedicated folder.
 
-Deploy `Code.gs` as a web app that executes as the owner. Add these script properties before deployment:
+The connection runs through a small Google-hosted script under the owner's account. Studio's server uses a private shared secret to reach it; that secret is not sent to the browser or included in this repository.
 
-- `FOLDER_ID`: the ID of a dedicated Google Drive folder for working drafts
-- `BRIDGE_SECRET`: a unique random value stored separately as the Studio server secret
+Setting it up means choosing the folder, deploying the script with the correct account permissions and matching the private settings on both sides. The [technical reference](TECHNICAL.md) preserves the exact setting names and deployment instructions. Keep the shared secret outside public files.
 
-The deployment URL belongs in `WRITE_PLACID_DRIVE_BRIDGE_URL`. The same secret belongs in `WRITE_PLACID_DRIVE_BRIDGE_SECRET`.
+See the [Studio overview](../README.md) for how this optional connection fits into the editor.
