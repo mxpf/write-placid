@@ -50,16 +50,27 @@ function sameValue(left: unknown, right: unknown) {
 function isInsertionOnly(original: string, expanded: string) {
   let cursor = 0;
   for (const character of expanded) {
-    if (character === original[cursor]) cursor += 1;
+    if (character.codePointAt(0) === original.codePointAt(cursor)) cursor += character.length;
   }
   return cursor === original.length;
 }
 
-/**
- * Rebase an editor revision only when its changes and the canonical changes
- * touch different author-controlled fields. A body changed on both sides is
- * deliberately left as a conflict rather than guessed at line-by-line.
- */
+function canContinueBody(before: string, remote: string, local: string) {
+  if (!isInsertionOnly(remote, local)) return false;
+  if (isInsertionOnly(before, remote)) return true;
+
+  // A cut on the server can look like a new insertion in a stale tab.
+  if (isInsertionOnly(remote, before) || isInsertionOnly(before, local)) return false;
+
+  // The editor may already include a replacement received during an earlier
+  // save. Accept surrounding text only when the entire replacement is intact
+  // and no original line has come back alongside it.
+  if (!local.includes(remote)) return false;
+  const originalLines = new Set(before.split("\n").map(line => line.trim()).filter(Boolean));
+  return !local.split("\n").some(line => originalLines.has(line.trim()));
+}
+
+/** Keep unrelated field edits and reject ambiguous body conflicts. */
 function rebaseNonOverlappingEdits(input: Partial<WritingDocument>, existing: WritingDocument) {
   if (!input.editBase) return null;
   let base: WritingDocument;
@@ -78,7 +89,7 @@ function rebaseNonOverlappingEdits(input: Partial<WritingDocument>, existing: Wr
     const changedRemotely = !sameValue(remote, before);
     localChanged ||= changedLocally;
     if (changedLocally && changedRemotely && !sameValue(local, remote)) {
-      if (field !== "body" || !isInsertionOnly(String(remote), String(local))) return null;
+      if (field !== "body" || !canContinueBody(String(before), String(remote), String(local))) return null;
     }
     (merged as Record<string, unknown>)[field] = changedLocally ? local : remote;
   }
