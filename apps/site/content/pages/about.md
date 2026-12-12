@@ -6,7 +6,7 @@ slug: about
 aliases: []
 ---
 
-Write Placid is a quiet, self-owned publishing system for essays, notes, links, and a small `/now` page.
+Write Placid is a self-owned publishing system for essays, notes, links, and a small `/now` page.
 
 The design is deliberately ordinary. It gives the writing a clear place to live without turning publishing into another full-time project.
 

@@ -53,7 +53,7 @@ The [Drafts MCP README](../drafts-mcp/README.md) explains the draft fields and h
 - The demo stores private drafts in D1. With kDrive connected, Studio keeps writing there and uses D1 for cached data, draft order, sync records, and recovery copies.
 - When publishing is enabled, Studio checks all the writing and sends Markdown, `content/identity-manifest.json`, and a public SHA-256 revision index to GitHub in one commit without overwriting its history. It verifies the proposed files and configured branch before reporting a successful publication.
 - Drafts can be reordered on desktop without changing public-site ordering.
-- Published revisions receive optional `updatedAt` metadata so the public site can show a quiet “Last edited” note.
+- Published revisions receive optional `updatedAt` metadata so the public site can show a “Last edited” note.
 - The optional one-line summary stays with the writing in Studio, kDrive, D1, and Drafts MCP updates. Public snapshots include it when publishing is enabled.
 - Google Docs synchronization remains optional and detects conflicts when both copies changed.
 - KDrive supports `Drafts`, `Published`, `Pages`, `Now/Drafts`, `Now/Published`, and private `Images`, including nested folders. Fresh inventory and strong ETags prevent stale fallback or competing overwrites.
