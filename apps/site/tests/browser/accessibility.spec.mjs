@@ -1,9 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { readPosts } from "../../scripts/content.mjs";
+
+const posts = await readPosts();
+if (!posts.length) throw new Error("Publish at least one article to exercise the reader.");
+const article = "/" + posts[0].slug + ".html";
 const publicRoutes = [
   "/",
-  "/a-place-of-your-own.html",
+  ...posts.map(post => "/" + post.slug + ".html"),
   "/about.html",
   "/links.html",
   "/now.html",
@@ -41,14 +46,15 @@ test("keyboard focus and theme state remain visible and persistent", async ({ pa
   await expect(toggle).toHaveCSS("outline-style", "solid");
   await toggle.press("Enter");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.getByRole("link", { name: /A place of your own/ }).click();
+  await page.locator(`a[href="${article}"]`).first().click();
+  await expect(page).toHaveURL(url => url.pathname === article);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
 for (const width of [390, 768, 900, 1200, 1440]) {
   test(`article reflows without horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/a-place-of-your-own.html");
+    await page.goto(article);
     const geometry = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
       scrollWidth: document.documentElement.scrollWidth,

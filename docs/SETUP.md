@@ -4,7 +4,7 @@ Start with the public site. Add Studio for private editing, Drafts MCP for creat
 
 ## 1. Make a copy and preview it
 
-On GitHub, choose **Use this template** or fork the repository, then clone your copy. Use Git and Node.js 22 (22.13 or newer), matching the included CI setup. For PowerShell on Windows, follow the [Git Bash setup in the README](../README.md#start-locally).
+On GitHub, choose **Use this template** or fork the repository, then clone your copy. Use Git and Node.js 22 (22.13 or newer), matching the included CI setup. For PowerShell on Windows, follow the [Git Bash setup in the README](../TECHNICAL.md#start-locally).
 
 From the root of your copy, run the setup and start the Site preview.
 
@@ -18,13 +18,17 @@ Open the local URL printed in the terminal. Use the app’s example file to make
 ## 2. Publish the public site
 
 1. Set `name`, `description`, and `url` in [`apps/site/site.config.json`](../apps/site/site.config.json). Replace the sample Markdown in [`apps/site/content`](../apps/site/content). Essays go in `posts`, standalone pages in `pages`, and `/now` updates in `now`. Follow the [content guide](../apps/site/docs/content-contract.md) to keep page links and document IDs working.
-2. In the [Publish site workflow](../.github/workflows/publish-site.yml), set `PAGES_BASE_PATH` and `NEXT_PUBLIC_PAGES_BASE_PATH` to the path where your site will live, such as `/my-publication`. Set both to `""` for a site at the root of a domain. Set `WRITE_PLACID_SITE_URL` to the full public URL, including the path if there is one. The workflow uses this URL in place of `site.config.json`’s `url` during the build.
+2. The [publishing workflow](../.github/workflows/publish-site.yml) reads the public address from `site.config.json`. Include the project path if your site lives under one. The build derives the paths for links and assets from that address. With the sample `https://example.com` setting, a new copy uses its own GitHub Pages address. Only the original demo uses the author’s domain.
 3. Push to `main` or run **Publish site** from the **Actions** tab. The workflow runs the checks and writes the built site to `gh-pages`. It also runs daily to refresh Webmentions if you set `webmentionEndpoint`.
 4. In **Settings → Pages**, choose **Deploy from a branch** and select `gh-pages` with `/(root)`. Check that Pages has deployed the branch before opening the site. If the branch updates but the site doesn’t, follow [GitHub’s branch publishing troubleshooting](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#troubleshooting-publishing-from-a-branch).
 
 If you assign a custom domain to this repository, configure it in Pages settings and keep a [`CNAME` file](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) with the hostname in `apps/site/public` so it stays in the built site. For a project served under an existing profile site’s domain, keep the project’s path in the workflow and let it [inherit the domain](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/about-custom-domains-and-github-pages#using-a-custom-domain-across-multiple-repositories). Turn on [Enforce HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https) in the project’s Pages settings.
 
 ## 3. Add Studio
+
+Your copy includes the editor in `apps/studio`. Use a separate Worker, database and sign-in policy for your publication. Keep unpublished manuscripts out of public Git history. Once Studio controls publishing, edit the originals in Studio or the connected manuscript folder. A later export can replace edits made directly to the published Markdown.
+
+Keep the default `apps/site` content root when the site and Studio share this repository. If the website occupies the root of a separate repository, set `WRITE_PLACID_GITHUB_CONTENT_ROOT` to an empty string and point Studio at that repository. Studio writes published Markdown, document identities and a revision index together. The site builds those files into the pages readers see.
 
 Studio is a private editor on Cloudflare Workers. It uses Cloudflare Access for sign-in. The demo stores private drafts in D1.
 

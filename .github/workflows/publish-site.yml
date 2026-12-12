@@ -45,9 +45,6 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     env:
-      PAGES_BASE_PATH: /write-placid
-      NEXT_PUBLIC_PAGES_BASE_PATH: /write-placid
-      WRITE_PLACID_SITE_URL: https://maxpfennig.haus/write-placid
       WRITE_PLACID_STUDIO_URL: ${{ vars.WRITE_PLACID_STUDIO_URL }}
     defaults:
       run:
@@ -67,6 +64,11 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Resolve this publication's Pages address
+        env:
+          DEMO_SITE_URL: ${{ github.repository == 'mxpf/write-placid' && 'https://maxpfennig.haus/write-placid' || '' }}
+        run: node scripts/pages-environment.mjs >> "$GITHUB_ENV"
 
       - name: Audit production dependencies
         run: npm run audit:production

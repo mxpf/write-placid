@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { siteConfig } from "../scripts/site-config.mjs";
 import { mergeWebmentions, normalizeWebmention } from "../scripts/refresh-webmentions.mjs";
 
 test("keeps Webmentions small, public, external, and safe to render", () => {
   assert.equal(normalizeWebmention({ url: "javascript:alert(1)" }), null);
   assert.equal(normalizeWebmention({ url: "https://user:secret@example.com/a" }), null);
-  assert.equal(normalizeWebmention({ url: "https://example.com/a", author: { name: "Me" } }), null);
-  assert.equal(normalizeWebmention({ url: "https://example.com/private", "wm-private": true }), null);
+  assert.equal(normalizeWebmention({ url: new URL("/a", siteConfig.url).href, author: { name: "Me" } }), null);
+  assert.equal(normalizeWebmention({ url: "https://external.example/private", "wm-private": true }), null);
 
   assert.deepEqual(normalizeWebmention({
     url: "https://www.mention.example/a",

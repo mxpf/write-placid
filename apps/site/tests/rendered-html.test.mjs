@@ -6,6 +6,9 @@ import { parseInlineMarkdown, stripInlineMarkdown } from "../app/inline-markdown
 import { calculateReadingTime, parsePost, readNowEntries, readPages, readPosts, serializePost } from "../scripts/content.mjs";
 import { generateRssFeed } from "../scripts/rss.mjs";
 
+import { siteConfig } from "../scripts/site-config.mjs";
+import { parseContentBlocks } from "../lib/markdown.mjs";
+
 async function render(pathname = "/") {
   const route = pathname === "/" ? "index" : pathname.replace(/^\/+|\/+$/g, "");
   const html = await readFile(new URL(`../dist/client/${route}.html`, import.meta.url), "utf8");
@@ -15,26 +18,32 @@ async function render(pathname = "/") {
   });
 }
 
-test("renders the Write Placid index from published Markdown", async () => {
+function escaped(text) {
+  return text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("'", "&#x27;")
+    .replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+const publication = escaped(siteConfig.name);
+const origin = siteConfig.url;
+assert.ok(publication.trim());
+assert.ok(["https:", "http:"].includes(new URL(origin).protocol));
+
+test("renders the configured publication from published Markdown", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   const html = await response.text();
   const posts = await readPosts();
 
-  assert.match(html, /<title>Write Placid<\/title>/i);
-  assert.match(html, /class="letter-cascade is-in" aria-label="Write Placid"/);
-  for (const post of posts) assert.ok(html.includes(post.title));
+  assert.ok(html.includes(`<title>${publication}</title>`));
+  assert.ok(html.includes(`class="letter-cascade is-in" aria-label="${publication}"`));
+  for (const post of posts) assert.ok(html.includes(escaped(post.title)));
   assert.match(html, /href="\/about"/);
   assert.match(html, /href="\/links"/);
   assert.match(html, /href="\/now"/);
   assert.match(html, /href="\/rss\.xml" type="application\/rss\+xml">RSS<\/a>/);
   assert.ok(html.indexOf(">Links</a>") < html.indexOf(">Now</a>"));
   assert.ok(html.indexOf(">Now</a>") < html.indexOf(">RSS</a>"));
-  assert.match(
-    html,
-    /<link rel="alternate" type="application\/rss\+xml" href="https:\/\/example\.com\/rss\.xml"/,
-  );
-  assert.match(html, /<link rel="canonical" href="https:\/\/example\.com"/);
+  assert.ok(html.includes(`<link rel="alternate" type="application/rss+xml" href="${origin}/rss.xml"`));
+  assert.ok(html.includes(`<link rel="canonical" href="${origin}"`));
   assert.doesNotMatch(html, /data-endpoint=/);
   assert.match(html, /<script[^>]+src="\/author-mode\.js"/);
   assert.doesNotMatch(html, /Thinkinghaus Studio/);
@@ -135,13 +144,10 @@ test("generates an RSS feed from published posts", async () => {
   assert.equal(generatedFeed, feed);
   assert.match(feed, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
   assert.match(feed, /<rss version="2\.0"/);
-  assert.match(
-    feed,
-    /<atom:link href="https:\/\/example\.com\/rss\.xml" rel="self" type="application\/rss\+xml" \/>/,
-  );
+  assert.ok(feed.includes(`<atom:link href="${origin}/rss.xml" rel="self" type="application/rss+xml" />`));
   assert.equal(feed.match(/<item>/g)?.length, posts.length + nowEntries.length);
   for (const post of posts) {
-    assert.ok(feed.includes(`<link>https://example.com/${post.slug}</link>`));
+    assert.ok(feed.includes(`<link>${origin}/${post.slug}</link>`));
   }
   assert.match(feed, /<content:encoded><!\[CDATA\[<p>/);
   assert.match(feed, /<em>/);
@@ -149,7 +155,7 @@ test("generates an RSS feed from published posts", async () => {
   const drafts = (await readPosts({ includeDrafts: true }))
     .filter((post) => post.status === "draft");
   for (const draft of drafts) {
-    assert.doesNotMatch(feed, new RegExp(`<link>https://example\\.com/${draft.slug}</link>`));
+    assert.ok(!feed.includes(`<link>${origin}/${draft.slug}</link>`));
   }
 
   const escaped = generateRssFeed([{
@@ -172,8 +178,9 @@ test("generates an RSS feed from published posts", async () => {
     paragraphs: ["A small current note."],
   }]);
   assert.match(withNow, /<title>Now — August 13, 2026<\/title>/);
-  assert.match(withNow, /<link>https:\/\/example\.com\/now<\/link>/);
-  assert.match(withNow, /<guid isPermaLink="false">write-placid:now:now-20260813150000<\/guid>/);
+  assert.ok(withNow.includes(`<link>${origin}/now</link>`));
+  const feedId = siteConfig.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  assert.ok(withNow.includes(`<guid isPermaLink="false">${feedId}:now:now-20260813150000</guid>`));
 });
 
 test("publishes crawlable canonical routes", async () => {
@@ -186,13 +193,10 @@ test("publishes crawlable canonical routes", async () => {
 
   assert.match(robots, /^User-agent: \*$/m);
   assert.match(robots, /^Allow: \/$/m);
-  assert.match(robots, /^Sitemap: https:\/\/example\.com\/sitemap\.xml$/m);
+  assert.ok(robots.split(/\r?\n/).includes(`Sitemap: ${origin}/sitemap.xml`));
   assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
-  assert.match(sitemap, /<loc>https:\/\/example\.com\/about<\/loc>/);
-  assert.match(sitemap, /<loc>https:\/\/example\.com\/ai<\/loc>/);
-  assert.match(sitemap, /<loc>https:\/\/example\.com\/now<\/loc>/);
-  for (const { slug } of [...pages, ...posts]) {
-    assert.ok(sitemap.includes(`<loc>https://example.com/${slug}</loc>`));
+  for (const slug of new Set(["about", "ai", "now", ...pages.map(page => page.slug), ...posts.map(post => post.slug)])) {
+    assert.ok(sitemap.includes(`<loc>${origin}/${slug}</loc>`));
   }
 });
 
@@ -203,15 +207,17 @@ test("renders standalone About, AI, and Links pages", async () => {
   const aboutResponse = await render("/about");
   assert.equal(aboutResponse.status, 200);
   const aboutHtml = await aboutResponse.text();
-  assert.match(aboutHtml, /<title>Write Placid - About<\/title>/i);
-  assert.match(aboutHtml, /<link rel="canonical" href="https:\/\/example\.com\/about"/);
+  assert.ok(aboutHtml.includes(`<title>${publication} - About</title>`));
+  assert.ok(aboutHtml.includes(`<link rel="canonical" href="${origin}/about"`));
   assert.ok(aboutHtml.includes(pages.find((page) => page.slug === "about").paragraphs[0]));
 
   const aiResponse = await render("/ai");
   assert.equal(aiResponse.status, 200);
   const aiHtml = await aiResponse.text();
-  assert.match(aiHtml, /<title>Write Placid - AI<\/title>/i);
-  assert.match(aiHtml, /does not require AI/);
+  assert.ok(aiHtml.includes(`<title>${publication} - AI</title>`));
+  for (const paragraph of pages.find(page => page.slug === "ai").paragraphs) {
+    assert.ok(aiHtml.replace(/<[^>]*>/g, "").includes(escaped(stripInlineMarkdown(paragraph))));
+  }
   assert.doesNotMatch(aiHtml, /<nav[^>]*>[\s\S]*?>AI<\/a>/);
 
   const linksResponse = await render("/links");
@@ -228,13 +234,20 @@ test("renders only the newest published Now entry on its stable route", async ()
   assert.equal(response.status, 200);
   const html = await response.text();
   const entries = await readNowEntries();
-  assert.match(html, /<title>Write Placid - Now<\/title>/i);
-  assert.match(html, /<link rel="canonical" href="https:\/\/example\.com\/now"/);
+  assert.ok(html.includes(`<title>${publication} - Now</title>`));
+  assert.ok(html.includes(`<link rel="canonical" href="${origin}/now"`));
   if (entries[0]) {
     assert.ok(html.includes(entries[0].paragraphs[0]));
-    assert.match(html, /<ul class="article-list"><li>Replacing this sample/);
-    assert.equal((html.match(/<li>/g) ?? []).length, 2);
-    assert.doesNotMatch(html, /<p>- Replacing/);
+    const lists = parseContentBlocks(entries[0].paragraphs).filter(block => block.items);
+    const countItems = blocks => blocks.reduce((count, block) => count + block.items.reduce(
+      (total, item) => total + 1 + countItems(item.children || []), 0), 0);
+    assert.equal((html.match(/<li>/g) ?? []).length, countItems(lists));
+    for (const list of lists) {
+      const tag = list.type === "ordered-list" ? "ol" : "ul";
+      assert.ok(html.includes(`<${tag} class="article-list`));
+      for (const item of list.items) assert.ok(html.replace(/<[^>]*>/g, "").includes(escaped(stripInlineMarkdown(item.text))));
+    }
+    assert.doesNotMatch(html, /<p>- /);
     assert.match(html, /href="https:\/\/sive\.rs\/nowff"[^>]*>Derek Sivers(?:&apos;|&#x27;|') \/now idea<\/a>/);
     assert.match(html, /a simple page for what (?:you(?:&apos;|&#x27;|')re|you’re) actually paying attention to right now\./);
     for (const archived of entries.slice(1)) {

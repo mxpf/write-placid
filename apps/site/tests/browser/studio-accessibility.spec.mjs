@@ -12,7 +12,7 @@ function formatViolations(violations) {
 
 test("Studio shell has no detectable WCAG A or AA violations", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle("Write Placid Studio");
+  await expect(page).toHaveTitle(`${process.env.NEXT_PUBLIC_PUBLICATION_NAME || "Write Placid"} Studio`);
   await expect(page.getByRole("button", { name: "New piece +", exact: true })).toBeVisible();
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])

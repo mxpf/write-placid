@@ -4,7 +4,9 @@ A website template for publishing your own writing, with an optional private edi
 
 Start with a public site for essays, pages and shorter updates. Replace the sample writing with your own. If you want to write from a phone or keep drafts online, you can add Studio, the private editor. Reading reports and an AI draft connection are separate options.
 
-**[Read the public demo](https://maxpfennig.haus/write-placid/)**
+[Use this template](https://github.com/mxpf/write-placid/generate) · [Set up your site and Studio](docs/SETUP.md) · [Read the public demo](https://maxpfennig.haus/write-placid/)
+
+The template includes both the website and Studio. You host your own copy and choose who can sign in. [Thinkinghaus](https://thinking.haus/) uses the same publishing and editing code with its own design, manuscripts and private Studio.
 
 ![Write Placid publication](docs/site-desktop.png)
 
