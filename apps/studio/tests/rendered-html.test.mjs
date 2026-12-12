@@ -268,13 +268,13 @@ test("preserves public-compatible article images through Studio rich text", asyn
     else delete globalThis.Node;
   }
 
-  const [studio, route, publisher, styles] = await Promise.all([
-    readFile(new URL("../../../packages/core/studio/Studio.tsx", import.meta.url), "utf8"),
+  const [dialogs, route, publisher, styles] = await Promise.all([
+    readFile(new URL("../../../packages/core/studio/EditorDialogs.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/api/content/image/route.ts", import.meta.url), "utf8"),
     readFile(new URL("../../../packages/core/studio/publish-images.ts", import.meta.url), "utf8"),
     readFile(new URL("../../../packages/core/studio/studio.css", import.meta.url), "utf8"),
   ]);
-  assert.match(studio, /accept="image\/jpeg,image\/png,image\/webp,image\/gif"/);
+  assert.match(dialogs, /accept="image\/jpeg,image\/png,image\/webp,image\/gif"/);
   assert.match(route, /saveKdriveImage/);
   assert.match(publisher, /publishImageAsset/);
   assert.match(styles, /\.body-input \.article-image\s*\{[^}]*width: 112\.5%[^}]*margin: 60px -6\.25%/s);
@@ -502,9 +502,10 @@ test("preserves numbered Markdown lists through Studio rich text", async () => {
 
 test("offers editing and removal for links already in the editor", async () => {
   const studio = await readFile(new URL("../../../packages/core/studio/Studio.tsx", import.meta.url), "utf8");
-  assert.match(studio, /Edit link/);
-  assert.match(studio, /Update link/);
-  assert.match(studio, /Remove link/);
+  const dialogs = await readFile(new URL("../../../packages/core/studio/EditorDialogs.tsx", import.meta.url), "utf8");
+  assert.match(dialogs, /Edit link/);
+  assert.match(dialogs, /Update link/);
+  assert.match(dialogs, /Remove link/);
   assert.match(studio, /openExistingLink/);
 });
 

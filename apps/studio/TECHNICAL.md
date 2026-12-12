@@ -50,6 +50,8 @@ The [Drafts MCP README](../drafts-mcp/README.md) explains the draft fields and h
 
 ## How it works
 
+In the shared core, `studio/Studio.tsx` owns the editor selection, uploads and document updates. `studio/EditorDialogs.tsx` renders the link and image forms and handles keyboard focus. Run `npm run check` at the repository root to exercise both dialogs in the demo.
+
 - The demo stores private drafts in D1. With kDrive connected, Studio keeps writing there and uses D1 for cached data, draft order, sync records, and recovery copies.
 - When publishing is enabled, Studio checks all the writing and sends Markdown, `content/identity-manifest.json`, and a public SHA-256 revision index to GitHub in one commit without overwriting its history. It verifies the proposed files and configured branch before reporting a successful publication.
 - Drafts can be reordered on desktop without changing public-site ordering.

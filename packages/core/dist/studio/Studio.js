@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, } f
 import { GripVertical, Heading2, Image as ImageIcon, Italic, Link as LinkIcon, Quote as QuoteIcon, Redo2, Undo2, } from "lucide-react";
 import { acknowledgeSave, withEditBase } from "./save-state.js";
 import { createSaveQueue } from "./save-queue.js";
-import { CaptionEditor } from "./CaptionEditor.js";
+import { ImageDialog, LinkDialog } from "./EditorDialogs.js";
 import { createEditorRecovery } from "./editor-recovery.js";
 import { displayDate } from "./content.js";
 import { editorToMarkdown, markdownPasteToEditorHtml, markdownToEditorHtml, numberedListShortcutStart, readEditorImage, updateEditorImage, } from "./rich-text.js";
@@ -152,10 +152,6 @@ export function Studio({ publishingEnabled = true } = {}) {
     const [imageCaption, setImageCaption] = useState("");
     const [imageUploading, setImageUploading] = useState(false);
     const bodyRef = useRef(null);
-    const linkTextRef = useRef(null);
-    const linkDialogRef = useRef(null);
-    const imageDialogRef = useRef(null);
-    const imageAltRef = useRef(null);
     const currentRef = useRef(null);
     const lastSavedRef = useRef("");
     const saveQueueRef = useRef(null);
@@ -188,17 +184,6 @@ export function Studio({ publishingEnabled = true } = {}) {
             return;
         editor.innerHTML = markdownToEditorHtml(current.body);
     }, [current]);
-    useEffect(() => {
-        if (!linkOpen)
-            return;
-        linkTextRef.current?.focus({ preventScroll: true });
-    }, [linkOpen]);
-    useEffect(() => {
-        if (!imageOpen)
-            return;
-        const initialFocus = imageMode === "edit" ? imageAltRef.current : imageDialogRef.current?.querySelector('input[type="file"]');
-        initialFocus?.focus({ preventScroll: true });
-    }, [imageOpen, imageMode]);
     const toggleTheme = () => {
         const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
         document.documentElement.dataset.theme = nextTheme;
@@ -1088,48 +1073,6 @@ export function Studio({ publishingEnabled = true } = {}) {
         if (insertSmartQuote(event.key))
             event.preventDefault();
     };
-    const handleDialogKeyDown = (event) => {
-        if (event.key === "Escape") {
-            event.preventDefault();
-            closeLinkDialog();
-            return;
-        }
-        if (event.key !== "Tab" || !linkDialogRef.current)
-            return;
-        const controls = Array.from(linkDialogRef.current.querySelectorAll("input, button:not(:disabled)"));
-        if (!controls.length)
-            return;
-        const first = controls[0];
-        const last = controls[controls.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-        }
-        else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-        }
-    };
-    const handleImageDialogKeyDown = (event) => {
-        if (event.key === "Escape") {
-            event.preventDefault();
-            closeImageDialog();
-            return;
-        }
-        if (event.key !== "Tab" || !imageDialogRef.current)
-            return;
-        const controls = Array.from(imageDialogRef.current.querySelectorAll('input:not(:disabled), button:not(:disabled), [contenteditable="true"]'));
-        const first = controls[0];
-        const last = controls.at(-1);
-        if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last?.focus({ preventScroll: true });
-        }
-        else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first?.focus({ preventScroll: true });
-        }
-    };
     const grouped = useMemo(() => ({
         pages: documents.filter((document) => document.type === "page"),
         now: documents.filter((document) => document.type === "now")
@@ -1176,13 +1119,6 @@ export function Studio({ publishingEnabled = true } = {}) {
                                                                 label: current.source?.label || "",
                                                                 href: event.target.value,
                                                             },
-                                                        }) })] })] })] })) : null] }) })) : (_jsxs("div", { className: "empty-state", children: [_jsx("p", { children: saveState === "Loading…" ? "Loading the writing…" : "No writing yet." }), _jsx("button", { type: "button", onClick: beginNewPost, children: "Start a new piece" })] })) }), linkOpen ? (_jsxs("div", { className: "dialog-backdrop", children: [_jsx("button", { className: "dialog-dismiss", type: "button", "aria-label": "Close link dialog", onClick: closeLinkDialog }), _jsxs("section", { ref: linkDialogRef, className: "link-dialog", role: "dialog", "aria-modal": "true", "aria-labelledby": "link-title", children: [_jsx("h2", { id: "link-title", children: linkMode === "edit" ? "Edit link" : "Add a link" }), _jsxs("label", { children: [_jsx("span", { children: "Text" }), _jsx("input", { ref: linkTextRef, value: linkLabel, onChange: (event) => setLinkLabel(smartenQuotes(event.target.value)), onKeyDown: handleDialogKeyDown })] }), _jsxs("label", { children: [_jsx("span", { children: "Web address" }), _jsx("input", { value: linkHref, onChange: (event) => setLinkHref(event.target.value), inputMode: "url", placeholder: "https://", onKeyDown: handleDialogKeyDown })] }), _jsxs("label", { htmlFor: "internal-link", children: ["Or link to a ", studioConfig.publicationName, " piece"] }), _jsxs("select", { id: "internal-link", value: "", onChange: (event) => {
-                                    const target = documents.find((item) => item.id === event.target.value);
-                                    if (target) {
-                                        setLinkHref(`doc:${encodeURIComponent(target.id)}`);
-                                        if (!linkLabel)
-                                            setLinkLabel(target.title);
-                                    }
-                                }, children: [_jsx("option", { value: "", children: "Choose a piece" }), documents.filter((item) => item.id !== current?.id).map((item) => _jsx("option", { value: item.id, children: item.title }, item.id))] }), _jsxs("div", { className: "dialog-actions", children: [linkMode === "edit" ? (_jsx("button", { className: "remove-link-button", type: "button", onClick: removeLink, onKeyDown: handleDialogKeyDown, children: "Remove link" })) : null, _jsx("button", { type: "button", onClick: closeLinkDialog, onKeyDown: handleDialogKeyDown, children: "Cancel" }), _jsx("button", { type: "button", onClick: saveLink, onKeyDown: handleDialogKeyDown, children: linkMode === "edit" ? "Update link" : "Add link" })] })] })] })) : null, imageOpen ? (_jsxs("div", { className: "dialog-backdrop", children: [_jsx("button", { className: "dialog-dismiss", type: "button", "aria-label": "Close image dialog", onClick: closeImageDialog }), _jsxs("section", { ref: imageDialogRef, className: "link-dialog image-dialog", role: "dialog", "aria-modal": "true", "aria-labelledby": "image-title", onKeyDown: handleImageDialogKeyDown, children: [_jsx("h2", { id: "image-title", children: imageMode === "edit" ? "Edit image" : "Add an image" }), imageMode === "add" ? _jsxs("label", { children: [_jsx("span", { children: "Image file" }), _jsx("input", { type: "file", accept: "image/jpeg,image/png,image/webp,image/gif", disabled: imageUploading, onChange: (event) => setImageFile(event.target.files?.[0] || null) })] }) : null, _jsxs("label", { children: [_jsx("span", { children: "Image description" }), _jsx("input", { ref: imageAltRef, value: imageAlt, onChange: (event) => setImageAlt(event.target.value), placeholder: "What the image shows", disabled: imageUploading, "aria-describedby": "image-description-help" })] }), _jsx("p", { id: "image-description-help", children: "Describe the image for people using screen readers." }), _jsx(CaptionEditor, { value: imageCaption, onChange: setImageCaption, disabled: imageUploading }), imageMode === "add" ? _jsx("p", { children: "JPEG, PNG, WebP, or GIF \u00B7 8 MB maximum" }) : null, _jsxs("div", { className: "dialog-actions", children: [_jsx("button", { type: "button", onClick: closeImageDialog, disabled: imageUploading, children: "Cancel" }), _jsx("button", { type: "button", onClick: saveImage, disabled: imageUploading, children: imageUploading ? "Adding…" : imageMode === "edit" ? "Save image" : "Add image" })] })] })] })) : null, _jsx("div", { className: `notice ${notice ? "is-visible" : ""}`, role: "status", "aria-live": "polite", children: notice })] }));
+                                                        }) })] })] })] })) : null] }) })) : (_jsxs("div", { className: "empty-state", children: [_jsx("p", { children: saveState === "Loading…" ? "Loading the writing…" : "No writing yet." }), _jsx("button", { type: "button", onClick: beginNewPost, children: "Start a new piece" })] })) }), linkOpen ? (_jsx(LinkDialog, { documents: documents, currentId: current?.id, linkMode: linkMode, linkLabel: linkLabel, setLinkLabel: setLinkLabel, linkHref: linkHref, setLinkHref: setLinkHref, closeLinkDialog: closeLinkDialog, removeLink: removeLink, saveLink: saveLink })) : null, imageOpen ? (_jsx(ImageDialog, { imageMode: imageMode, imageUploading: imageUploading, setImageFile: setImageFile, imageAlt: imageAlt, setImageAlt: setImageAlt, imageCaption: imageCaption, setImageCaption: setImageCaption, closeImageDialog: closeImageDialog, saveImage: saveImage })) : null, _jsx("div", { className: `notice ${notice ? "is-visible" : ""}`, role: "status", "aria-live": "polite", children: notice })] }));
 }
 //# sourceMappingURL=Studio.js.map

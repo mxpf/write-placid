@@ -32,3 +32,33 @@ test("Studio primary controls are keyboard reachable", async ({ page }) => {
   expect(focusStyle.outlineStyle).not.toBe("none");
   expect(focusStyle.outlineWidth).not.toBe("0px");
 });
+
+test("editor dialogs keep keyboard focus inside and cancel without editing", async ({ page }) => {
+  const draft = {
+    id: "550e8400-e29b-41d4-a716-446655440000", type: "post", status: "draft",
+    slug: "fixture", title: "Fixture", body: "Café", date: "2026-01-01", tags: [],
+  };
+  await page.route("**/api/content", route => route.fulfill({ json: { documents: [draft] } }));
+  await page.route("**/api/content/drive", route => route.fulfill({ json: { configured: false } }));
+  await page.goto("/?slug=fixture");
+  const editor = page.getByRole("textbox", { name: "Main text" });
+  await expect(editor).toHaveText("Café");
+  const dialog = page.getByRole("dialog");
+  for (const action of ["Add link", "Add image"]) {
+    await editor.evaluate(element => {
+      element.focus();
+      window.getSelection().selectAllChildren(element.querySelector("p"));
+    });
+    await page.getByRole("button", { name: action, exact: true }).click();
+    const first = dialog.locator("input").first();
+    await expect(first).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(dialog.getByRole("button", { name: action, exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(first).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(editor).toHaveText("Café");
+    await expect(editor.locator("a, img")).toHaveCount(0);
+  }
+});

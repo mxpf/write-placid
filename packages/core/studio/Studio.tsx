@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { acknowledgeSave, withEditBase } from "./save-state.ts";
 import { createSaveQueue } from "./save-queue.ts";
-import { CaptionEditor } from "./CaptionEditor.tsx";
+import { ImageDialog, LinkDialog } from "./EditorDialogs.tsx";
 import { createEditorRecovery } from "./editor-recovery.ts";
 import { displayDate, type WritingDocument } from "./content.ts";
 import {
@@ -242,10 +242,6 @@ export function Studio({ publishingEnabled = true }: { publishingEnabled?: boole
   const [imageCaption, setImageCaption] = useState("");
   const [imageUploading, setImageUploading] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const linkTextRef = useRef<HTMLInputElement>(null);
-  const linkDialogRef = useRef<HTMLElement>(null);
-  const imageDialogRef = useRef<HTMLElement>(null);
-  const imageAltRef = useRef<HTMLInputElement>(null);
   const currentRef = useRef<StudioDocument | null>(null);
   const lastSavedRef = useRef("");
   const saveQueueRef = useRef<(() => Promise<StudioDocument | null>) | null>(null);
@@ -279,17 +275,6 @@ export function Studio({ publishingEnabled = true }: { publishingEnabled?: boole
     if (editorToMarkdown(editor) === current.body.trim()) return;
     editor.innerHTML = markdownToEditorHtml(current.body);
   }, [current]);
-
-  useEffect(() => {
-    if (!linkOpen) return;
-    linkTextRef.current?.focus({ preventScroll: true });
-  }, [linkOpen]);
-
-  useEffect(() => {
-    if (!imageOpen) return;
-    const initialFocus = imageMode === "edit" ? imageAltRef.current : imageDialogRef.current?.querySelector<HTMLInputElement>('input[type="file"]');
-    initialFocus?.focus({ preventScroll: true });
-  }, [imageOpen, imageMode]);
 
   const toggleTheme = () => {
     const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -1181,47 +1166,6 @@ export function Studio({ publishingEnabled = true }: { publishingEnabled?: boole
     if (insertSmartQuote(event.key)) event.preventDefault();
   };
 
-  const handleDialogKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closeLinkDialog();
-      return;
-    }
-    if (event.key !== "Tab" || !linkDialogRef.current) return;
-    const controls = Array.from(
-      linkDialogRef.current.querySelectorAll<HTMLElement>("input, button:not(:disabled)"),
-    );
-    if (!controls.length) return;
-    const first = controls[0];
-    const last = controls[controls.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
-
-  const handleImageDialogKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closeImageDialog();
-      return;
-    }
-    if (event.key !== "Tab" || !imageDialogRef.current) return;
-    const controls = Array.from(imageDialogRef.current.querySelectorAll<HTMLElement>('input:not(:disabled), button:not(:disabled), [contenteditable="true"]'));
-    const first = controls[0];
-    const last = controls.at(-1);
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last?.focus({ preventScroll: true });
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first?.focus({ preventScroll: true });
-    }
-  };
-
   const grouped = useMemo(
     () => ({
       pages: documents.filter((document) => document.type === "page"),
@@ -1565,66 +1509,21 @@ export function Studio({ publishingEnabled = true }: { publishingEnabled?: boole
       </section>
 
       {linkOpen ? (
-        <div className="dialog-backdrop">
-          <button className="dialog-dismiss" type="button" aria-label="Close link dialog" onClick={closeLinkDialog} />
-          <section ref={linkDialogRef} className="link-dialog" role="dialog" aria-modal="true" aria-labelledby="link-title">
-            <h2 id="link-title">{linkMode === "edit" ? "Edit link" : "Add a link"}</h2>
-            <label>
-              <span>Text</span>
-              <input ref={linkTextRef} value={linkLabel} onChange={(event) => setLinkLabel(smartenQuotes(event.target.value))} onKeyDown={handleDialogKeyDown} />
-            </label>
-            <label>
-              <span>Web address</span>
-              <input value={linkHref} onChange={(event) => setLinkHref(event.target.value)} inputMode="url" placeholder="https://" onKeyDown={handleDialogKeyDown} />
-            </label>
-              <label htmlFor="internal-link">Or link to a {studioConfig.publicationName} piece</label>
-              <select id="internal-link" value="" onChange={(event) => {
-                const target = documents.find((item) => item.id === event.target.value);
-                if (target) { setLinkHref(`doc:${encodeURIComponent(target.id)}`); if (!linkLabel) setLinkLabel(target.title); }
-              }}>
-                <option value="">Choose a piece</option>
-                {documents.filter((item) => item.id !== current?.id).map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-              </select>
-            <div className="dialog-actions">
-              {linkMode === "edit" ? (
-                <button className="remove-link-button" type="button" onClick={removeLink} onKeyDown={handleDialogKeyDown}>Remove link</button>
-              ) : null}
-              <button type="button" onClick={closeLinkDialog} onKeyDown={handleDialogKeyDown}>Cancel</button>
-              <button type="button" onClick={saveLink} onKeyDown={handleDialogKeyDown}>{linkMode === "edit" ? "Update link" : "Add link"}</button>
-            </div>
-          </section>
-        </div>
+        <LinkDialog
+          documents={documents} currentId={current?.id} linkMode={linkMode}
+          linkLabel={linkLabel} setLinkLabel={setLinkLabel}
+          linkHref={linkHref} setLinkHref={setLinkHref}
+          closeLinkDialog={closeLinkDialog} removeLink={removeLink} saveLink={saveLink}
+        />
       ) : null}
 
       {imageOpen ? (
-        <div className="dialog-backdrop">
-          <button className="dialog-dismiss" type="button" aria-label="Close image dialog" onClick={closeImageDialog} />
-          {/* The modal owns Escape handling and the focus trap for all descendants. */}
-          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-          <section ref={imageDialogRef} className="link-dialog image-dialog" role="dialog" aria-modal="true" aria-labelledby="image-title" onKeyDown={handleImageDialogKeyDown}>
-            <h2 id="image-title">{imageMode === "edit" ? "Edit image" : "Add an image"}</h2>
-            {imageMode === "add" ? <label>
-              <span>Image file</span>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
-                disabled={imageUploading}
-                onChange={(event) => setImageFile(event.target.files?.[0] || null)}
-              />
-            </label> : null}
-            <label>
-              <span>Image description</span>
-              <input ref={imageAltRef} value={imageAlt} onChange={(event) => setImageAlt(event.target.value)} placeholder="What the image shows" disabled={imageUploading} aria-describedby="image-description-help" />
-            </label>
-            <p id="image-description-help">Describe the image for people using screen readers.</p>
-            <CaptionEditor value={imageCaption} onChange={setImageCaption} disabled={imageUploading} />
-            {imageMode === "add" ? <p>JPEG, PNG, WebP, or GIF · 8 MB maximum</p> : null}
-            <div className="dialog-actions">
-              <button type="button" onClick={closeImageDialog} disabled={imageUploading}>Cancel</button>
-              <button type="button" onClick={saveImage} disabled={imageUploading}>{imageUploading ? "Adding…" : imageMode === "edit" ? "Save image" : "Add image"}</button>
-            </div>
-          </section>
-        </div>
+        <ImageDialog
+          imageMode={imageMode} imageUploading={imageUploading} setImageFile={setImageFile}
+          imageAlt={imageAlt} setImageAlt={setImageAlt}
+          imageCaption={imageCaption} setImageCaption={setImageCaption}
+          closeImageDialog={closeImageDialog} saveImage={saveImage}
+        />
       ) : null}
 
       <div className={`notice ${notice ? "is-visible" : ""}`} role="status" aria-live="polite">
