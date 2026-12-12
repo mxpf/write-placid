@@ -6,6 +6,8 @@ The [demo Studio](https://write-placid-studio.maxpfennighaus.workers.dev/) requi
 
 ## Writing and saving
 
+If you cut a paragraph on your phone, then add an ending in an older desktop tab, Studio can flag a conflict. Copy the unsaved ending before reloading. Open the latest draft, put the ending where it belongs and check that the paragraph is still gone.
+
 Choose **New piece** to start a private draft. Give it a title, write the body and, if useful, add a one-line summary. Changes save automatically. Wait for **Saved online** before closing the tab.
 
 Saving a draft does not publish it. Deleting an unpublished draft removes it from the library while keeping a private recovery copy. The editor checks for competing changes so an older copy does not silently replace newer work.

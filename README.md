@@ -31,6 +31,8 @@ The demo's AI draft connection uses the same approved access. Its [guide](apps/d
 
 ## Building your own publication
 
+If you already run Studio, [Core 1.7.2](docs/releases/v1.7.2.md) protects a cut paragraph when an older tab adds more writing. Upgrade the editor to pick up the fix. The public site can keep using the same snapshot format.
+
 This is source code you can adapt, rather than a hosted publishing subscription. Your writing is stored in Markdown, a plain-text format with simple marks for headings, emphasis and links. The public website can run on its own; online editing requires additional hosting and sign-in setup.
 
 The [setup guide](docs/SETUP.md) covers installation, publishing and upgrades. The [technical reference](TECHNICAL.md) gives local preview commands and development checks.

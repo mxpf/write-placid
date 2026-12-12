@@ -4,6 +4,8 @@ This is the part of Write Placid that readers visit. It turns your writing into 
 
 ## Editing the content
 
+If Studio publishes to this site, make corrections in Studio. The next export can replace edits made directly in the site repository. For a standalone site, edit the Markdown here.
+
 Writing lives in the `content` folder as Markdown: ordinary text with simple marks for headings, emphasis and links. `site.config.json` holds the publication's settings.
 
 Normal builds include published pieces. A separate staging build includes drafts for private review; keep that preview private.

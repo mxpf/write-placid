@@ -6,6 +6,8 @@ It uses approved private access. The [demo Studio](https://write-placid-studio.m
 
 ## Working on a draft
 
+Before replacing a draft, compare the proposed text with the current version in Studio. A chat can hold an earlier copy even after someone has cut a paragraph in the editor.
+
 Ask the assistant to save a new piece with its title and full body. To revise an existing draft, identify it by its exact current title or its saved short name, called a slug. To rename a draft, identify the existing one and supply the new title.
 
 The tool saves the whole body supplied for that revision. It does not apply an instruction such as “change paragraph two” by itself; the assistant first prepares the complete revised draft.

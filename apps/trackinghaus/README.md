@@ -6,6 +6,8 @@ Each installation covers one publication. The report is public, so the writer ca
 
 ## Privacy and hosting
 
+Check the report as a signed-out reader before linking to it. A private source repository does not restrict who can open the published report.
+
 Trackinghaus keeps aggregate counters rather than individual reading histories. Global Privacy Control and Do Not Track prevent collection. The [main Trackinghaus project](https://github.com/mxpf/trackinghaus) explains the measures and their limits.
 
 Running a report requires hosting and a database. This version uses Vercel for the service and Neon for its stored totals; it is not a hosted analytics account supplied by Write Placid.
