@@ -1,4 +1,14 @@
 {
+  "../../packages/core/dist/reader/ScrollFadeImage.js": {
+    "file": "write-placid/_next/static/chunks/ScrollFadeImage-DCa0rODE.js",
+    "name": "ScrollFadeImage",
+    "src": "../../packages/core/dist/reader/ScrollFadeImage.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-hePW80VL.js",
+      "_framework-B8inxG-o.js"
+    ]
+  },
   "_framework-B8inxG-o.js": {
     "file": "write-placid/_next/static/chunks/framework-B8inxG-o.js",
     "name": "framework",
@@ -10,8 +20,8 @@
     "file": "write-placid/_next/static/chunks/rolldown-runtime-hePW80VL.js",
     "name": "rolldown-runtime"
   },
-  "_vinext-BnElldm9.js": {
-    "file": "write-placid/_next/static/chunks/vinext-BnElldm9.js",
+  "_vinext-CxzosMld.js": {
+    "file": "write-placid/_next/static/chunks/vinext-CxzosMld.js",
     "name": "vinext",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
@@ -19,23 +29,13 @@
     ],
     "dynamicImports": [
       "node_modules/vinext/dist/shims/internal/hybrid-client-route-owner.js",
-      "_vinext-BnElldm9.js"
+      "_vinext-CxzosMld.js"
     ]
   },
   "app/Footer.tsx": {
-    "file": "write-placid/_next/static/chunks/Footer-xzVPNdJz.js",
+    "file": "write-placid/_next/static/chunks/Footer-D1F4EgIV.js",
     "name": "Footer",
     "src": "app/Footer.tsx",
-    "isDynamicEntry": true,
-    "imports": [
-      "_rolldown-runtime-hePW80VL.js",
-      "_framework-B8inxG-o.js"
-    ]
-  },
-  "app/ScrollFadeImage.tsx": {
-    "file": "write-placid/_next/static/chunks/ScrollFadeImage-CfhVIfj-.js",
-    "name": "ScrollFadeImage",
-    "src": "app/ScrollFadeImage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
@@ -53,54 +53,54 @@
     ]
   },
   "node_modules/vinext/dist/shims/internal/hybrid-client-route-owner.js": {
-    "file": "write-placid/_next/static/chunks/hybrid-client-route-owner-CcJhVnVj.js",
+    "file": "write-placid/_next/static/chunks/hybrid-client-route-owner-CrwPSAOp.js",
     "name": "hybrid-client-route-owner",
     "src": "node_modules/vinext/dist/shims/internal/hybrid-client-route-owner.js",
     "isDynamicEntry": true,
     "imports": [
-      "_vinext-BnElldm9.js"
+      "_vinext-CxzosMld.js"
     ]
   },
   "node_modules/vinext/dist/shims/layout-segment-context.js": {
-    "file": "write-placid/_next/static/chunks/layout-segment-context-fWaDoQ5g.js",
+    "file": "write-placid/_next/static/chunks/layout-segment-context-D_6Kx9Sh.js",
     "name": "layout-segment-context",
     "src": "node_modules/vinext/dist/shims/layout-segment-context.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
       "_framework-B8inxG-o.js",
-      "_vinext-BnElldm9.js"
+      "_vinext-CxzosMld.js"
     ]
   },
   "node_modules/vinext/dist/shims/link.js": {
-    "file": "write-placid/_next/static/chunks/link-B1CTGHPZ.js",
+    "file": "write-placid/_next/static/chunks/link-CTmfFoHm.js",
     "name": "link",
     "src": "node_modules/vinext/dist/shims/link.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
       "_framework-B8inxG-o.js",
-      "_vinext-BnElldm9.js"
+      "_vinext-CxzosMld.js"
     ],
     "dynamicImports": [
-      "_vinext-BnElldm9.js"
+      "_vinext-CxzosMld.js"
     ]
   },
   "virtual:vinext-app-browser-entry": {
-    "file": "write-placid/_next/static/chunks/index-Duxhbr6n.js",
+    "file": "write-placid/_next/static/chunks/index-DBwJjYmw.js",
     "name": "index",
     "src": "virtual:vinext-app-browser-entry",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
       "_framework-B8inxG-o.js",
-      "_vinext-BnElldm9.js"
+      "_vinext-CxzosMld.js"
     ],
     "dynamicImports": [
       "app/Footer.tsx",
-      "_vinext-BnElldm9.js",
+      "_vinext-CxzosMld.js",
       "node_modules/vinext/dist/shims/layout-segment-context.js",
-      "app/ScrollFadeImage.tsx",
+      "../../packages/core/dist/reader/ScrollFadeImage.js",
       "node_modules/vinext/dist/shims/link.js",
       "app/TypographyGuards.tsx"
     ]
