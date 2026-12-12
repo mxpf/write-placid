@@ -1,10 +1,11 @@
 {
   "name": "@mxpf/write-placid-core",
-  "version": "1.7.2",
+  "version": "1.8.0",
   "private": true,
   "type": "module",
   "files": [
     "packages/core/index.mjs",
+    "packages/core/reader/*.tsx",
     "packages/core/site/*.mjs",
     "packages/core/site/*.d.ts",
     "packages/core/site/*.css",
@@ -16,6 +17,47 @@
     "packages/core/dist"
   ],
   "exports": {
+    "./palette.css": "./packages/core/theme/thinkinghaus-v0.6.css",
+    "./typography": {
+      "types": "./packages/core/site/typography.d.ts",
+      "default": "./packages/core/site/typography.mjs"
+    },
+    "./reader/ArticleBody": {
+      "types": "./packages/core/dist/reader/ArticleBody.d.ts",
+      "default": "./packages/core/dist/reader/ArticleBody.js"
+    },
+    "./reader/InlineText": {
+      "types": "./packages/core/dist/reader/InlineText.d.ts",
+      "default": "./packages/core/dist/reader/InlineText.js"
+    },
+    "./reader/CaptionText": {
+      "types": "./packages/core/dist/reader/CaptionText.d.ts",
+      "default": "./packages/core/dist/reader/CaptionText.js"
+    },
+    "./reader/ScrollFadeImage": {
+      "types": "./packages/core/dist/reader/ScrollFadeImage.d.ts",
+      "default": "./packages/core/dist/reader/ScrollFadeImage.js"
+    },
+    "./reader/LetterCascade": {
+      "types": "./packages/core/dist/reader/LetterCascade.d.ts",
+      "default": "./packages/core/dist/reader/LetterCascade.js"
+    },
+    "./reader/Footer": {
+      "types": "./packages/core/dist/reader/Footer.d.ts",
+      "default": "./packages/core/dist/reader/Footer.js"
+    },
+    "./reader/Layout": {
+      "types": "./packages/core/dist/reader/Layout.d.ts",
+      "default": "./packages/core/dist/reader/Layout.js"
+    },
+    "./reader/Webmentions": {
+      "types": "./packages/core/dist/reader/Webmentions.d.ts",
+      "default": "./packages/core/dist/reader/Webmentions.js"
+    },
+    "./reader/StudioDocument": {
+      "types": "./packages/core/dist/reader/StudioDocument.d.ts",
+      "default": "./packages/core/dist/reader/StudioDocument.js"
+    },
     ".": "./packages/core/index.mjs",
     "./markdown": {
       "types": "./packages/core/site/markdown.d.ts",
@@ -155,8 +197,9 @@
     "dev:site": "npm run dev --prefix apps/site",
     "dev:studio": "npm run dev --prefix apps/studio",
     "dev:tracking": "npm run dev --prefix apps/trackinghaus",
+    "check:installations": "node scripts/check-installations.mjs",
     "check:config": "node scripts/check-config.mjs",
-    "check:site": "npm run typecheck --prefix apps/site && npm test --prefix apps/site",
+    "check:site": "npm run typecheck --prefix apps/site && npm test --prefix apps/site && node --preserve-symlinks --test apps/site/contracts/*.test.mjs",
     "check:a11y": "npm run test:a11y --prefix apps/site",
     "check:studio": "npm run typecheck --prefix apps/studio && npm test --prefix apps/studio",
     "check:tracking": "npm test --prefix apps/trackinghaus",

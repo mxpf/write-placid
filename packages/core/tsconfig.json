@@ -22,5 +22,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["studio/**/*.ts", "studio/**/*.tsx"]
+  "include": ["reader/**/*.tsx", "studio/**/*.ts", "studio/**/*.tsx"]
 }

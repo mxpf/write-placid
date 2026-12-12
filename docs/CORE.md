@@ -4,7 +4,7 @@ Write Placid is the canonical owner of the reusable publishing foundation. Insta
 
 ## Version and contract
 
-The package is `@mxpf/write-placid-core`. Version `1.7.2` implements public snapshot contract `1`. Both values are exported from the package root. See the [1.7.2 release notes](releases/v1.7.2.md) for changes and upgrade steps. `npm run pack:core` produces a self-contained artifact with ESM JavaScript, declarations, CSS, and source maps. It requires no build or sibling checkout when installed.
+The package is `@mxpf/write-placid-core`. Version `1.8.0` implements public snapshot contract `1`. Both values are exported from the package root. See the [1.8.0 release notes](releases/v1.8.0.md) for changes and upgrade steps. `npm run pack:core` produces a self-contained artifact with ESM JavaScript, declarations, CSS, and source maps. It requires no build or sibling checkout when installed.
 
 Repository development uses TypeScript 7.0.2 for app type checks and the core build. Site and Studio keep Microsoft's TypeScript 6 compatibility API for lint tools. The supplied commands choose the compiler explicitly. The prebuilt package's declarations are checked with both compilers.
 
@@ -48,6 +48,10 @@ Saving and publishing are separate. `WRITE_PLACID_AUTO_PUBLISH=0` is the starter
 5. Deploy without changing service identity or credentials, then verify the public snapshot and scheduled-run record.
 
 Rollback by restoring the previous package reference and lockfile. If a release changes persisted data, restore the matching KDrive/D1 backups before running the previous writer. Do not run an older path-identity writer against UUID-migrated content.
+
+## Checking two installations
+
+Run `npm run check:installations -- <site-directory> <studio-directory>` from a clean checkout of the exact upstream commit after updating both consumer pins. Use trusted disposable checkouts. The command compares both source revisions, versions and archive integrities before running the template suite, a clean install and the full checks in each consumer. A failed or missing check stops the run. No private repository access is needed by public CI. The ordinary template check exercises both navigation and index variants with synthetic content. Test the actual private pair locally before promoting the upgrade.
 
 ## Release gate
 

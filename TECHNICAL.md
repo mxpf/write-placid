@@ -8,7 +8,7 @@ Detailed setup, development and maintenance notes for write-placid. Start with t
 
 Write Placid is an open-source template for publishing your own writing. Start with a public site and add a private editor or analytics if you need them. The template comes with sample writing you can replace. [See the live demo](https://maxpfennig.haus/write-placid/).
 
-The template includes [Write Placid Core 1.7.2](docs/releases/v1.7.2.md). This release protects cuts made in a manuscript while an older editor tab remains open. See the [upgrade guide](docs/CORE.md#upgrade-and-rollback) before updating an existing installation.
+The template includes [Write Placid Core 1.8.0](docs/releases/v1.8.0.md). The reader and Studio now share their page structure across installations. See the [upgrade guide](docs/CORE.md#upgrade-and-rollback) before updating an existing installation.
 
 ![Write Placid publication](docs/site-desktop.png)
 

@@ -1,3 +1,4 @@
+import { StudioDocument } from "@mxpf/write-placid-core/reader/StudioDocument";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { studioConfig } from "./studio-config";
@@ -25,28 +26,6 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-const themeScript = `(() => {
-  try {
-    const saved = localStorage.getItem("write-placid-studio-theme");
-    const theme = saved === "light" || saved === "dark"
-      ? saved
-      : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    document.documentElement.dataset.theme = theme;
-  } catch {}
-})();`;
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- The theme bootstrap is a fixed local string. */}
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
-      <body>{children}</body>
-    </html>
-  );
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <StudioDocument themeKey={studioConfig.themeStorageKey}>{children}</StudioDocument>;
 }

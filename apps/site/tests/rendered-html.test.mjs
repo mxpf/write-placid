@@ -266,7 +266,7 @@ test("keeps published writing readable and the visual system intentional", async
 
   const [siteStyles, articleBody, articlePage, authorMode, themeToggle] = await Promise.all([
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
-    readFile(new URL("../app/ArticleBody.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../node_modules/@mxpf/write-placid-core/packages/core/reader/ArticleBody.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/[slug]/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../public/author-mode.js", import.meta.url), "utf8"),
     readFile(new URL("../public/theme-toggle.js", import.meta.url), "utf8"),
@@ -274,7 +274,7 @@ test("keeps published writing readable and the visual system intentional", async
   assert.doesNotMatch(siteStyles, /--step-article-title/);
   assert.match(siteStyles, /--reading-measure: 65ch/);
   assert.match(siteStyles, /\.site\s*\{[^}]*font-size: 16px/s);
-  assert.match(siteStyles, /@import "@mxpf\/write-placid-core\/thinkinghaus\.css"/);
+  assert.match(siteStyles, /@import "@mxpf\/write-placid-core\/palette\.css"/);
   assert.match(siteStyles, /@import "@mxpf\/write-placid-core\/article-layout\.css"/);
   assert.match(siteStyles, /:root\s*\{[^}]*--blog-background: var\(--th-bg\);[^}]*--blog-foreground: var\(--th-text\);[^}]*--blog-body: var\(--th-text-body\);[^}]*--blog-muted: var\(--th-text-muted\);[^}]*--blog-link: var\(--th-link\);[^}]*color-scheme: light;/s);
   assert.match(siteStyles, /:root\[data-theme="dark"\]\s*\{[^}]*--blog-background: var\(--th-bg\);[^}]*--blog-foreground: var\(--th-text\);[^}]*color-scheme: dark;/s);
@@ -389,7 +389,7 @@ test("calculates reading time and preserves draft status", () => {
 test("article images are visible without JavaScript and use the packaged fade controller", async () => {
   const [styles, component, packageManifest] = await Promise.all([
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
-    readFile(new URL("../app/ScrollFadeImage.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../node_modules/@mxpf/write-placid-core/packages/core/reader/ScrollFadeImage.tsx", import.meta.url), "utf8"),
     readFile(new URL("../../../package.json", import.meta.url), "utf8"),
   ]);
 

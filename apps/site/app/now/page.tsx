@@ -1,3 +1,4 @@
+import { ArticleLayout } from "@mxpf/write-placid-core/reader/Layout";
 import type { Metadata } from "next";
 import { ArticleBody } from "../ArticleBody";
 import { Footer } from "../Footer";
@@ -21,37 +22,28 @@ export const metadata: Metadata = {
 
 export default function NowPage() {
   return (
-    <main className="site article-page">
-      <div className="article-frame">
-        <a className="desktop-brand" href={sitePath("/")}><LetterCascade text={siteConfig.name} /></a>
-        <article
-          className="article-column"
-          data-content-slug={currentNow?.slug || ""}
-          data-content-title="Now"
-        >
-          <header className="article-header">
-            <h1>Now</h1>
-            {currentNow?.dek ? <p className="article-dek"><InlineText text={currentNow.dek} /></p> : null}
-            {currentNow ? <p>{currentNow.date}</p> : null}
-            {currentNow ? (
-              <p className="author-edit-action" hidden>
-                <a href={siteConfig.studioUrl || sitePath("/")}>Edit</a>
-              </p>
-            ) : null}
-          </header>
-          <div className="article-body">
-            {currentNow ? (
-              <>
-                <ArticleBody paragraphs={currentNow.paragraphs} />
-                <p>
-                  This page is inspired by <a href="https://sive.rs/nowff">Derek Sivers&apos; /now idea</a>: a simple page for what you&apos;re actually paying attention to right now.
-                </p>
-              </>
-            ) : <p>Nothing here yet.</p>}
-          </div>
-          <Footer showBrand revealAtEnd />
-        </article>
+    <ArticleLayout slug={currentNow?.slug || ""} title="Now" brand={<a className="desktop-brand" href={sitePath("/")}><LetterCascade text={siteConfig.name} /></a>}>
+      <header className="article-header">
+        <h1>Now</h1>
+        {currentNow?.dek ? <p className="article-dek"><InlineText text={currentNow.dek} /></p> : null}
+        {currentNow ? <p>{currentNow.date}</p> : null}
+        {currentNow ? (
+          <p className="author-edit-action" hidden>
+            <a href={siteConfig.studioUrl || sitePath("/")}>Edit</a>
+          </p>
+        ) : null}
+      </header>
+      <div className="article-body">
+        {currentNow ? (
+          <>
+            <ArticleBody paragraphs={currentNow.paragraphs} />
+            <p>
+              This page is inspired by <a href="https://sive.rs/nowff">Derek Sivers&apos; /now idea</a>: a simple page for what you&apos;re actually paying attention to right now.
+            </p>
+          </>
+        ) : <p>Nothing here yet.</p>}
       </div>
-    </main>
+      <Footer showBrand revealAtEnd />
+    </ArticleLayout>
   );
 }
