@@ -4,7 +4,7 @@ Write Placid is the canonical owner of the reusable publishing foundation. Insta
 
 ## Version and contract
 
-The package is `@mxpf/write-placid-core`. Version `1.7.1` implements public snapshot contract `1`; both values are exported from the package root. See the [1.7.1 release notes](releases/v1.7.1.md) for changes and upgrade steps. `npm run pack:core` produces a self-contained artifact with ESM JavaScript, declarations, CSS, and source maps. It requires no build or sibling checkout when installed.
+The package is `@mxpf/write-placid-core`. Version `1.7.2` implements public snapshot contract `1`. Both values are exported from the package root. See the [1.7.2 release notes](releases/v1.7.2.md) for changes and upgrade steps. `npm run pack:core` produces a self-contained artifact with ESM JavaScript, declarations, CSS, and source maps. It requires no build or sibling checkout when installed.
 
 Repository development uses TypeScript 7.0.2 for app type checks and the core build. Site and Studio keep Microsoft's TypeScript 6 compatibility API for lint tools. The supplied commands choose the compiler explicitly. The prebuilt package's declarations are checked with both compilers.
 
