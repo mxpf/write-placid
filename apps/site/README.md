@@ -10,7 +10,7 @@ Writing lives in the `content` folder as Markdown: ordinary text with simple mar
 
 Normal builds include published pieces. A separate staging build includes drafts for private review; keep that preview private.
 
-An optional one-line summary appears below a piece's title and can be used when the piece is shared. Without it, the first paragraph supplies the summary. A published revision can also show a quiet **Last edited** note. Image captions support text, italics and links.
+An optional one-line summary appears below a piece's title and can be used when the piece is shared. Without it, the first paragraph supplies the summary. A published revision can also show a **Last edited** note. Image captions support text, italics and links.
 
 Each document has a permanent identifier and web address, plus records of any older addresses. Preserve those when editing. They keep existing links and references working. The [content guide](docs/content-contract.md) explains the fields and the checks that protect them.
 

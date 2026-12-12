@@ -14,7 +14,7 @@ Set `WRITE_PLACID_SITE_URL` in deployment CI when the same template configuratio
 
 Only posts with `status: published` are included in the normal build. `npm run build:staging` includes drafts for private review.
 
-Published revisions may include an optional `updatedAt` frontmatter value. The article then shows a quiet “Last edited” note; first publications and untouched posts omit it.
+Published revisions may include an optional `updatedAt` frontmatter value. The article then shows a “Last edited” note; first publications and untouched posts omit it.
 
 Documents may include an optional, single-line `dek` using safe inline Markdown. It renders below the title and becomes the article’s social and RSS summary; without one, the first body paragraph remains the fallback. The `.article-dek` class is intentionally minimally styled so installations can establish their own hierarchy.
 
