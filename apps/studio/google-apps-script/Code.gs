@@ -110,20 +110,21 @@ function replaceBody_(document, markdown) {
 }
 
 function parseInlineMarkdown_(source) {
-  const pattern = /\[([^\]]+)\]\(([^)\s]+)\)|\*([^*\n]+)\*|_([^_\n]+)_/g;
+  const pattern = /\[([^\]]+)\]\(([^)\s]+)\)|\*([^*\n]+)\*|(?<![\p{L}\p{N}])_([^_\n]+)_(?![\p{L}\p{N}])/gu;
   let text = "";
   let cursor = 0;
   const styles = [];
   let match;
   while ((match = pattern.exec(source)) !== null) {
     text += source.slice(cursor, match.index);
-    const value = match[1] || match[3] || match[4] || match[0];
+    const linkedItalic = match[1] && /^(\*|_)(.+)\1$/.exec(match[1]);
+    const value = linkedItalic ? linkedItalic[2] : match[1] || match[3] || match[4] || match[0];
     const start = text.length;
     text += value;
     styles.push({
       start: start,
       end: text.length - 1,
-      italic: Boolean(match[3] || match[4]),
+      italic: Boolean(linkedItalic || match[3] || match[4]),
       link: match[2] || "",
     });
     cursor = match.index + match[0].length;
@@ -136,9 +137,16 @@ function bodyToMarkdown_(body) {
   const paragraphs = [];
   for (let index = 0; index < body.getNumChildren(); index += 1) {
     const child = body.getChild(index);
-    if (child.getType() !== DocumentApp.ElementType.PARAGRAPH &&
-        child.getType() !== DocumentApp.ElementType.LIST_ITEM) continue;
-    paragraphs.push(textToMarkdown_(child.asText()));
+    if (child.getType() !== DocumentApp.ElementType.PARAGRAPH ||
+        child.getHeading() !== DocumentApp.ParagraphHeading.NORMAL) {
+      throw new Error("Unsupported Google Docs block. Preserve the original and sync a plain paragraph copy.");
+    }
+    for (let part = 0; part < child.getNumChildren(); part += 1) {
+      if (child.getChild(part).getType() !== DocumentApp.ElementType.TEXT) {
+        throw new Error("Unsupported embedded content in Google Docs. Preserve the original before syncing.");
+      }
+    }
+    paragraphs.push(textToMarkdown_(child.editAsText()));
   }
   return paragraphs.join("\n\n").trim();
 }

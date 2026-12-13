@@ -109,8 +109,25 @@ export function assertValidRepository(documents) {
     if (errors.length)
         throw new Error(errors.join("\n"));
 }
-export function buildPublicSnapshot(documents) {
+// Match the site content graph before any publication writes. Drafts can still contain unfinished paths.
+export function assertPublishableRepository(documents) {
     assertValidRepository(documents);
+    const published = documents.filter(document => document.status === "published");
+    const routes = new Set(published.map(document => publicUrl(document)));
+    for (const document of published) {
+        for (const match of document.body.matchAll(/!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+            const href = match[1];
+            if (!href.startsWith("/") || href.startsWith("/images/"))
+                continue;
+            const route = href.split(/[?#]/, 1)[0].replace(/^\/+|\/+$/g, "").replace(/\.html$/, "");
+            if (route && !routes.has("/" + route + ".html")) {
+                throw new Error(document.slug + " links to an unknown internal URL " + href);
+            }
+        }
+    }
+}
+export function buildPublicSnapshot(documents) {
+    assertPublishableRepository(documents);
     const byId = new Map(documents.flatMap((document) => [document.id, ...(document.legacyIds || [])].map((id) => [id, document])));
     const published = documents.filter((document) => document.status === "published");
     const files = {};

@@ -15,6 +15,7 @@ export declare function publicUrl(document: WritingDocument): string;
 export declare function internalReferences(body: string): string[];
 export declare function validateRepository(documents: WritingDocument[]): string[];
 export declare function assertValidRepository(documents: WritingDocument[]): void;
+export declare function assertPublishableRepository(documents: WritingDocument[]): void;
 export declare function buildPublicSnapshot(documents: WritingDocument[]): {
     manifest: {
         version: number;
