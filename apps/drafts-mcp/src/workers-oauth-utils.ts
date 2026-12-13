@@ -1,6 +1,7 @@
 // workers-oauth-utils.ts
 // OAuth utility functions with CSRF and state validation security fixes
 
+import { Buffer } from "node:buffer";
 import type { AuthRequest, ClientInfo } from "@cloudflare/workers-oauth-provider";
 
 /**
@@ -8,18 +9,21 @@ import type { AuthRequest, ClientInfo } from "@cloudflare/workers-oauth-provider
  * Represents errors that occur during OAuth operations with standardized error codes and descriptions.
  */
 export class OAuthError extends Error {
+	readonly code: string;
+	readonly description: string;
+	readonly statusCode: number;
+
 	/**
 	 * Creates a new OAuthError
 	 * @param code - The OAuth error code (e.g., "invalid_request", "invalid_grant")
 	 * @param description - Human-readable error description
 	 * @param statusCode - HTTP status code to return (defaults to 400)
 	 */
-	constructor(
-		public code: string,
-		public description: string,
-		public statusCode = 400,
-	) {
+	constructor(code: string, description: string, statusCode = 400) {
 		super(description);
+		this.code = code;
+		this.description = description;
+		this.statusCode = statusCode;
 		this.name = "OAuthError";
 	}
 
@@ -45,8 +49,9 @@ export class OAuthError extends Error {
  * Result from createOAuthState containing the state token and PKCE code challenge
  */
 export interface OAuthStateResult {
+	setCookie: string;
 	/**
-	 * The generated state token (signed as {uuid}.{hmac}) to be used in OAuth authorization requests
+	 * The signature binds this request to an independent browser cookie.
 	 */
 	stateToken: string;
 	/**
@@ -74,6 +79,7 @@ export interface ValidateStateResult {
  * Result from generateCSRFProtection containing the CSRF token and cookie header
  */
 export interface CSRFProtectionResult {
+	encodedState: string;
 	/**
 	 * The generated CSRF token to be embedded in forms
 	 */
@@ -89,6 +95,7 @@ export interface CSRFProtectionResult {
  * Result from validateCSRFToken containing the cookie to clear
  */
 export interface ValidateCSRFResult {
+	oauthReqInfo: AuthRequest;
 	/**
 	 * Set-Cookie header value to clear the CSRF cookie (one-time use per RFC 9700)
 	 */
@@ -187,59 +194,49 @@ export function sanitizeUrl(url: string): string {
 	return normalized;
 }
 
-/**
- * Generates a new CSRF token and corresponding cookie for form protection
- * @returns Object containing the token and Set-Cookie header value
- */
-export function generateCSRFProtection(): CSRFProtectionResult {
-	const csrfCookieName = "__Host-CSRF_TOKEN";
+const approvalCookie = "__Host-CSRF_TOKEN";
+const loginCookie = "__Host-OAUTH_BINDING";
 
-	const token = crypto.randomUUID();
-	const setCookie = `${csrfCookieName}=${token}; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=600`;
-	return { token, setCookie };
+function cookie(name: string, value: string, seconds: number) {
+	return `${name}=${value}; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=${seconds}`;
 }
 
-/**
- * Validates that the CSRF token from the form matches the token in the cookie.
- * Per RFC 9700 Section 2.1, CSRF tokens must be one-time use.
- *
- * @param formData - The parsed form data containing the CSRF token
- * @param request - The HTTP request containing cookies
- * @returns Object containing clearCookie header to invalidate the token
- * @throws {OAuthError} If CSRF token is missing or mismatched
- */
-export function validateCSRFToken(formData: FormData, request: Request): ValidateCSRFResult {
-	const csrfCookieName = "__Host-CSRF_TOKEN";
+function cookieValue(request: Request, name: string) {
+	const entries = (request.headers.get("Cookie") ?? "").split(";").map(c => c.trim())
+		.filter(c => c.startsWith(name + "="));
+	return entries.length === 1 ? entries[0].slice(name.length + 1) : "";
+}
 
-	const tokenFromForm = formData.get("csrf_token");
+export const clearLoginCookie = cookie(loginCookie, "", 0);
 
-	if (!tokenFromForm || typeof tokenFromForm !== "string") {
-		throw new OAuthError("invalid_request", "Missing CSRF token in form data", 400);
+// Sign the exact parsed request shown for consent, including redirect, scope and PKCE.
+export async function generateCSRFProtection(info: AuthRequest, secret: string): Promise<CSRFProtectionResult> {
+	const token = crypto.randomUUID();
+	const encodedState = Buffer.from(JSON.stringify(info), "utf8").toString("base64url");
+	const signature = await signData(`consent:${token}:${encodedState}`, secret);
+	return { token, encodedState, setCookie: cookie(approvalCookie, signature, 600) };
+}
+
+export async function validateCSRFToken(
+	form: FormData, request: Request, secret: string,
+): Promise<ValidateCSRFResult> {
+	const token = form.get("csrf_token");
+	const state = form.get("state");
+	const signature = cookieValue(request, approvalCookie);
+	const origin = request.headers.get("Origin");
+	if ((origin && origin !== new URL(request.url).origin) ||
+		form.getAll("csrf_token").length !== 1 || form.getAll("state").length !== 1 ||
+		typeof token !== "string" || typeof state !== "string" ||
+		!await verifySignature(signature, `consent:${token}:${state}`, secret)) {
+		throw new OAuthError("invalid_request", "Approval expired or changed. Start again.", 400);
 	}
-
-	const cookieHeader = request.headers.get("Cookie") || "";
-	const cookies = cookieHeader.split(";").map((c) => c.trim());
-	const csrfCookie = cookies.find((c) => c.startsWith(`${csrfCookieName}=`));
-	const tokenFromCookie = csrfCookie ? csrfCookie.substring(csrfCookieName.length + 1) : null;
-
-	if (!tokenFromCookie) {
-		throw new OAuthError("invalid_request", "Missing CSRF token cookie", 400);
-	}
-
-	if (tokenFromForm !== tokenFromCookie) {
-		throw new OAuthError("invalid_request", "CSRF token mismatch", 400);
-	}
-
-	// RFC 9700: CSRF tokens must be one-time use
-	// Clear the cookie to prevent reuse
-	const clearCookie = `${csrfCookieName}=; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=0`;
-
-	return { clearCookie };
+	const oauthReqInfo: AuthRequest = JSON.parse(Buffer.from(state, "base64url").toString("utf8"));
+	return { oauthReqInfo, clearCookie: cookie(approvalCookie, "", 0) };
 }
 
 /**
  * Creates and stores OAuth state information, returning a signed state token and PKCE challenge.
- * The state token is HMAC-signed to prevent state injection attacks: forged values are rejected
+ * The signed request and browser cookie must match. Unrelated requests are rejected
  * before any KV operation because the signature check fails first.
  * @param oauthReqInfo - OAuth request information to store with the state
  * @param kv - Cloudflare KV namespace for storing OAuth state data
@@ -256,8 +253,9 @@ export async function createOAuthState(
 	const uuid = crypto.randomUUID();
 	const { codeVerifier, codeChallenge } = await generatePKCE();
 
-	// HMAC-sign the UUID so forged state values are rejected before touching KV
-	const hmac = await signData(uuid, secret);
+	// Require the initiating browser before looking up or consuming the pending request.
+	const binding = crypto.randomUUID();
+	const hmac = await signData(`login:${uuid}:${binding}`, secret);
 	const stateToken = `${uuid}.${hmac}`;
 
 	// Store oauthReqInfo and codeVerifier together so they can be retrieved at callback
@@ -265,7 +263,7 @@ export async function createOAuthState(
 		expirationTtl: stateTTL,
 	});
 
-	return { stateToken, codeChallenge };
+	return { stateToken, codeChallenge, setCookie: cookie(loginCookie, binding, stateTTL) };
 }
 
 /**
@@ -285,7 +283,7 @@ export async function validateOAuthState(
 	const url = new URL(request.url);
 	const stateFromQuery = url.searchParams.get("state");
 
-	if (!stateFromQuery) {
+	if (!stateFromQuery || url.searchParams.getAll("state").length !== 1) {
 		throw new OAuthError("invalid_request", "Missing state parameter", 400);
 	}
 
@@ -297,7 +295,8 @@ export async function validateOAuthState(
 	const uuid = stateFromQuery.substring(0, dotIndex);
 	const hmac = stateFromQuery.substring(dotIndex + 1);
 
-	const isValid = await verifySignature(hmac, uuid, secret);
+	const binding = cookieValue(request, loginCookie);
+	const isValid = binding && await verifySignature(hmac, `login:${uuid}:${binding}`, secret);
 	if (!isValid) {
 		throw new OAuthError("invalid_request", "Invalid state signature", 400);
 	}
@@ -380,10 +379,9 @@ export interface ApprovalDialogOptions {
 		description?: string;
 	};
 	/**
-	 * Arbitrary state data to pass through the approval flow
-	 * Will be encoded in the form and returned when approval is complete
+	 * Encoded request bound to the approval cookie
 	 */
-	state: Record<string, any>;
+	encodedState: string;
 	/**
 	 * CSRF token to include in the form
 	 */
@@ -404,9 +402,7 @@ export interface ApprovalDialogOptions {
  * @returns A Response containing the HTML approval dialog
  */
 export function renderApprovalDialog(request: Request, options: ApprovalDialogOptions): Response {
-	const { client, server, state, csrfToken, setCookie } = options;
-
-	const encodedState = btoa(JSON.stringify(state));
+	const { client, server, encodedState, csrfToken, setCookie } = options;
 
 	const serverName = sanitizeText(server.name);
 	const clientName = client?.clientName ? sanitizeText(client.clientName) : "Unknown MCP Client";
@@ -745,6 +741,8 @@ export function renderApprovalDialog(request: Request, options: ApprovalDialogOp
 			"Content-Type": "text/html; charset=utf-8",
 			"Set-Cookie": setCookie,
 			"X-Frame-Options": "DENY",
+			"Cache-Control": "no-store",
+			"Referrer-Policy": "no-referrer",
 		},
 	});
 }
@@ -822,7 +820,7 @@ async function verifySignature(
 	data: string,
 	secret: string,
 ): Promise<boolean> {
-	if (!signatureHex || !/^[0-9a-f]+$/i.test(signatureHex)) {
+	if (!/^[0-9a-f]{64}$/i.test(signatureHex)) {
 		return false;
 	}
 	const key = await importKey(secret);
@@ -909,11 +907,10 @@ export async function fetchUpstreamAuthToken(params: {
 	});
 
 	if (!response.ok) {
-		const errorText = await response.text();
 		return [
 			null,
 			null,
-			new Response(`Failed to exchange code for token: ${errorText}`, {
+			new Response("Authorization exchange failed. Start again.", {
 				status: response.status,
 			}),
 		];

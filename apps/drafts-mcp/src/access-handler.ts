@@ -2,6 +2,7 @@ import { Buffer } from "node:buffer";
 import type { AuthRequest, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import {
 	addApprovedClient,
+	clearLoginCookie,
 	createOAuthState,
 	fetchUpstreamAuthToken,
 	generateCSRFProtection,
@@ -12,7 +13,7 @@ import {
 	renderApprovalDialog,
 	validateCSRFToken,
 	validateOAuthState,
-} from "./workers-oauth-utils";
+} from "./workers-oauth-utils.ts";
 
 type EnvWithOauth = Env & { OAUTH_PROVIDER: OAuthHelpers };
 
@@ -32,16 +33,18 @@ export async function handleAccessRequest(
 
 		// Check if client is already approved — no approval form so no CSRF cookie to clear
 		if (await isClientApproved(request, clientId, env.COOKIE_ENCRYPTION_KEY)) {
-			const { stateToken, codeChallenge } = await createOAuthState(
+			const login = await createOAuthState(
 				oauthReqInfo,
 				env.OAUTH_KV,
 				env.COOKIE_ENCRYPTION_KEY,
 			);
-			return redirectToAccess(request, env, stateToken, codeChallenge);
+			return redirectToAccess(request, env, login);
 		}
 
 		// Generate CSRF protection for the approval form
-		const { token: csrfToken, setCookie } = generateCSRFProtection();
+		const { token: csrfToken, encodedState, setCookie } = await generateCSRFProtection(
+			oauthReqInfo, env.COOKIE_ENCRYPTION_KEY,
+		);
 
 		return renderApprovalDialog(request, {
 			client: await env.OAUTH_PROVIDER.lookupClient(clientId),
@@ -51,7 +54,7 @@ export async function handleAccessRequest(
 				name: "Write Placid",
 			},
 			setCookie,
-			state: { oauthReqInfo },
+			encodedState,
 		});
 	}
 
@@ -60,36 +63,20 @@ export async function handleAccessRequest(
 			// Read form data once at top
 			const formData = await request.formData();
 
-			// Validate CSRF token and capture clearCookie to expire the one-time-use token
-			const csrfResult = validateCSRFToken(formData, request);
-
-			// Extract state from form data
-			const encodedState = formData.get("state");
-			if (!encodedState || typeof encodedState !== "string") {
-				return new Response("Missing state in form data", { status: 400 });
-			}
-
-			let state: { oauthReqInfo?: AuthRequest };
-			try {
-				state = JSON.parse(atob(encodedState));
-			} catch (_e) {
-				return new Response("Invalid state data", { status: 400 });
-			}
-
-			if (!state.oauthReqInfo || !state.oauthReqInfo.clientId) {
-				return new Response("Invalid request", { status: 400 });
-			}
+			const { oauthReqInfo, clearCookie } = await validateCSRFToken(
+				formData, request, env.COOKIE_ENCRYPTION_KEY,
+			);
 
 			// Add client to approved list
 			const approvedClientCookie = await addApprovedClient(
 				request,
-				state.oauthReqInfo.clientId,
+				oauthReqInfo.clientId,
 				env.COOKIE_ENCRYPTION_KEY,
 			);
 
 			// Create OAuth state
-			const { stateToken, codeChallenge } = await createOAuthState(
-				state.oauthReqInfo,
+			const login = await createOAuthState(
+				oauthReqInfo,
 				env.OAUTH_KV,
 				env.COOKIE_ENCRYPTION_KEY,
 			);
@@ -97,16 +84,15 @@ export async function handleAccessRequest(
 			// Build redirect headers — use Headers to support multiple Set-Cookie values
 			const redirectHeaders = new Headers();
 			redirectHeaders.append("Set-Cookie", approvedClientCookie);
-			redirectHeaders.append("Set-Cookie", csrfResult.clearCookie);
+			redirectHeaders.append("Set-Cookie", clearCookie);
 
-			return redirectToAccess(request, env, stateToken, codeChallenge, redirectHeaders);
+			return redirectToAccess(request, env, login, redirectHeaders);
 		} catch (error: any) {
-			console.error("POST /authorize error:", error);
 			if (error instanceof OAuthError) {
 				return error.toResponse();
 			}
 			// Unexpected non-OAuth error
-			return new Response(`Internal server error: ${error.message}`, { status: 500 });
+			return new Response("Internal server error", { status: 500 });
 		}
 	}
 
@@ -148,7 +134,10 @@ export async function handleAccessRequest(
 			return errResponse;
 		}
 
-		const idTokenClaims = await verifyToken(env, idToken);
+		const idTokenClaims = await verifyToken(env, idToken).catch(() => null);
+		if (!idTokenClaims) {
+			return new Response("Sign-in could not be verified.", { status: 401 });
+		}
 		const user = {
 			email: idTokenClaims.email,
 			name: idTokenClaims.name,
@@ -172,7 +161,13 @@ export async function handleAccessRequest(
 			userId: user.sub,
 		});
 
-		return Response.redirect(redirectTo, 302);
+		return new Response(null, {
+			status: 302,
+			headers: {
+				Location: redirectTo, "Set-Cookie": clearLoginCookie,
+				"Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
+			},
+		});
 	}
 
 	return new Response("Not Found", { status: 404 });
@@ -181,11 +176,14 @@ export async function handleAccessRequest(
 async function redirectToAccess(
 	request: Request,
 	env: Env,
-	stateToken: string,
-	codeChallenge: string,
+	login: Awaited<ReturnType<typeof createOAuthState>>,
 	extraHeaders: Headers = new Headers(),
 ) {
 	const headers = new Headers(extraHeaders);
+	const { stateToken, codeChallenge, setCookie } = login;
+	headers.append("Set-Cookie", setCookie);
+	headers.set("Cache-Control", "no-store");
+	headers.set("Referrer-Policy", "no-referrer");
 	headers.set(
 		"location",
 		getUpstreamAuthorizeUrl({
@@ -249,6 +247,7 @@ function parseJWT(token: string) {
  */
 async function verifyToken(env: Env, token: string) {
 	const jwt = parseJWT(token);
+	if (jwt.header.alg !== "RS256" || !jwt.header.kid) throw new Error("Unexpected signing method");
 	const key = await fetchAccessPublicKey(env, jwt.header.kid);
 
 	const verified = await crypto.subtle.verify(
@@ -264,9 +263,13 @@ async function verifyToken(env: Env, token: string) {
 
 	const claims = jwt.payload;
 	const now = Math.floor(Date.now() / 1000);
-	// Validate expiration
-	if (claims.exp < now) {
-		throw new Error("expired token");
+	const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+	if (!env.ACCESS_CLIENT_ID || !audiences.includes(env.ACCESS_CLIENT_ID) ||
+		((audiences.length > 1 || claims.azp !== undefined) && claims.azp !== env.ACCESS_CLIENT_ID) ||
+		typeof claims.sub !== "string" || !claims.sub.trim() ||
+		!Number.isFinite(claims.exp) || claims.exp <= now ||
+		(claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now))) {
+		throw new Error("Invalid identity claims");
 	}
 
 	return claims;

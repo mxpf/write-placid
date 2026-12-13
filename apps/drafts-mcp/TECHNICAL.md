@@ -10,6 +10,12 @@ An optional connection that lets a compatible AI assistant create and update pri
 
 [Core 1.7.1](https://github.com/mxpf/write-placid/releases/tag/v1.7.1) updates the development tools and Studio's icons. Creating and updating private drafts keeps the same behavior. The [release notes](../../docs/releases/v1.7.1.md) explain the changes and upgrade steps.
 
+## Sign-in checks
+
+Run `npm run type-check` and `npm test` here. Tests use a local identity provider fixture and synthetic drafts. The approval form is bound to the original request. The callback requires the same browser, including for a remembered client. Only the latest sign-in in that browser can complete. Restart any pending sign-in after an upgrade.
+
+Before enabling saves, verify the deployed callback and client identity against the intended Studio instance. A successful login alone does not establish that a draft save is safe.
+
 ## Save a draft
 
 The `save_write_placid_draft` tool sends a title and the complete body in Markdown to Studio. Send the whole draft, not a patch or an excerpt. You can also supply a date and a source link. A source needs both `source_label` and `source_url`.
