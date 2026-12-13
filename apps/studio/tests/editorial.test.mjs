@@ -572,3 +572,25 @@ test("typing during publishing survives the response with the new save baseline"
   assert.equal(acknowledged.publishedAt, published.publishedAt);
   assert.equal(validateSaveRevision(acknowledged, published), null);
 });
+
+test("publication checks internal paths against the public set without blocking drafts", () => {
+  const source = piece("Source", { status: "published", body: "[Read](/target.html?from=post#notes)" });
+  const draft = piece("Target", { body: "[work in progress](/later)" });
+  assert.throws(() => buildPublicSnapshot([source, draft]), /unknown internal URL/);
+  assert.doesNotThrow(() => buildPublicSnapshot([{ ...source, status: "draft" }, draft]));
+  assert.doesNotThrow(() => buildPublicSnapshot([source, { ...draft, body: "Ready", status: "published" }]));
+  for (const href of ["/", "/source", "/images/photo.jpg", "#notes", "https://example.org/"]) {
+    assert.doesNotThrow(() => buildPublicSnapshot([{ ...source, body: "[Read](" + href + ")" }]));
+  }
+});
+
+test("Studio and the site agree on which local article paths are publishable", async () => {
+  const {validateContentGraph} = await import("../../../packages/core/site/content.mjs");
+  for (const href of ["/article", "/article.html?x=1#note", "/missing", "/images/plate.jpg", "/"]) {
+    const article = piece("Article", {status:"published", body:"[Read](" + href + ")"});
+    const publicArticle = {...article, publicPath:"article.md", sourcePath:"content/posts/article.md"};
+    const check = href === "/missing" ? assert.throws : assert.doesNotThrow;
+    check(() => validateContentGraph([publicArticle]));
+    check(() => buildPublicSnapshot([article]));
+  }
+});

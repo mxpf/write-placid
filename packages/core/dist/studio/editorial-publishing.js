@@ -1,11 +1,11 @@
 import { markRevisedPost, serializeWritingDocument } from "./content.js";
-import { assertValidRepository } from "./editorial.js";
+import { assertPublishableRepository } from "./editorial.js";
 import { assertPublicContract, publishEditorialSnapshot } from "./github.js";
 import { saveKdrivePost } from "./kdrive.js";
 import { publishDocumentImages } from "./publish-images.js";
 export async function publishEditorialRepository(documents, options = {}) {
     assertPublicContract();
-    assertValidRepository(documents);
+    assertPublishableRepository(documents);
     for (const document of documents) {
         if (document.status !== "published")
             continue;

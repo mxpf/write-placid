@@ -10,6 +10,8 @@ Choose **New piece** to start a private draft. Give it a title, write the body a
 
 Saving a draft does not publish it. Deleting an unpublished draft removes it from the library while keeping a private recovery copy. The editor checks for competing changes so an older copy does not silently replace newer work.
 
+You can save unfinished links in a draft. Before publishing, check that each site path points to a published piece. Studio stops publication if the destination is missing or still private.
+
 On installations configured for publishing, the publishing step sends an approved revision through GitHub to the public website. **Live now** follows checks against the published revision. That connection must be set up for the installation; it is not enabled in the demo.
 
 ## Optional ways to work
