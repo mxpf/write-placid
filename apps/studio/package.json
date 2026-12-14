@@ -56,7 +56,7 @@
       "esbuild": "0.25.12"
     },
     "eslint-plugin-jsx-a11y-x": {
-      "minimatch": "11.0.5"
+      "minimatch": "11.0.10"
     }
   }
 }
