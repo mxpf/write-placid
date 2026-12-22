@@ -34,10 +34,21 @@ test("failure to store operational evidence does not block reconciliation", asyn
   assert.equal(called, true);
 });
 
+// The bundler may split the Worker entry into chunks, so follow the entry's
+// static imports instead of searching the entry file alone.
+async function builtWorkerText(entry, seen = new Set()) {
+  if (seen.has(entry.href)) return "";
+  seen.add(entry.href);
+  const text = await readFile(entry, "utf8");
+  const imports = [...text.matchAll(/from\s*"(\.{1,2}\/[^"]+\.js)"/g)].map(match => new URL(match[1], entry));
+  const chunks = await Promise.all(imports.map(url => builtWorkerText(url, seen)));
+  return text + chunks.join("");
+}
+
 test("the built Worker includes the scheduled execution recorder", async () => {
   const [source, build] = await Promise.all([
     readFile(new URL("../worker/index.ts", import.meta.url), "utf8"),
-    readFile(new URL("../dist/server/index.js", import.meta.url), "utf8"),
+    builtWorkerText(new URL("../dist/server/index.js", import.meta.url)),
   ]);
   assert.match(source, /scheduled\([^)]*\)[\s\S]*context\.waitUntil\([\s\S]*runScheduledReconciliation/);
   assert.match(build, /editorial-scheduled-run/);
