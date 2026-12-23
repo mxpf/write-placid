@@ -1,104 +1,104 @@
 {
   "../../packages/core/dist/reader/ScrollFadeImage.js": {
-    "file": "write-placid/_next/static/chunks/ScrollFadeImage-DCa0rODE.js",
+    "file": "write-placid/_next/static/chunks/ScrollFadeImage-CuIhM9cR.js",
     "name": "ScrollFadeImage",
     "src": "../../packages/core/dist/reader/ScrollFadeImage.js",
     "isDynamicEntry": true,
     "imports": [
-      "_rolldown-runtime-hePW80VL.js",
-      "_framework-B8inxG-o.js"
+      "_rolldown-runtime-XKyaHtl9.js",
+      "_framework-CqfPQB6i.js"
     ]
   },
-  "_framework-B8inxG-o.js": {
-    "file": "write-placid/_next/static/chunks/framework-B8inxG-o.js",
+  "_framework-CqfPQB6i.js": {
+    "file": "write-placid/_next/static/chunks/framework-CqfPQB6i.js",
     "name": "framework",
     "imports": [
-      "_rolldown-runtime-hePW80VL.js"
+      "_rolldown-runtime-XKyaHtl9.js"
     ]
   },
-  "_rolldown-runtime-hePW80VL.js": {
-    "file": "write-placid/_next/static/chunks/rolldown-runtime-hePW80VL.js",
+  "_rolldown-runtime-XKyaHtl9.js": {
+    "file": "write-placid/_next/static/chunks/rolldown-runtime-XKyaHtl9.js",
     "name": "rolldown-runtime"
   },
-  "_vinext-Cm4YkMsN.js": {
-    "file": "write-placid/_next/static/chunks/vinext-Cm4YkMsN.js",
+  "_vinext-DKvdmvIw.js": {
+    "file": "write-placid/_next/static/chunks/vinext-DKvdmvIw.js",
     "name": "vinext",
     "imports": [
-      "_rolldown-runtime-hePW80VL.js",
-      "_framework-B8inxG-o.js"
+      "_rolldown-runtime-XKyaHtl9.js",
+      "_framework-CqfPQB6i.js"
     ],
     "dynamicImports": [
       "node_modules/vinext/dist/shims/internal/hybrid-client-route-owner.js",
-      "_vinext-Cm4YkMsN.js"
+      "_vinext-DKvdmvIw.js"
     ]
   },
   "app/Footer.tsx": {
-    "file": "write-placid/_next/static/chunks/Footer-D1F4EgIV.js",
+    "file": "write-placid/_next/static/chunks/Footer-Now6qZUN.js",
     "name": "Footer",
     "src": "app/Footer.tsx",
     "isDynamicEntry": true,
     "imports": [
-      "_rolldown-runtime-hePW80VL.js",
-      "_framework-B8inxG-o.js"
+      "_rolldown-runtime-XKyaHtl9.js",
+      "_framework-CqfPQB6i.js"
     ]
   },
   "app/TypographyGuards.tsx": {
-    "file": "write-placid/_next/static/chunks/TypographyGuards-LeKQykbO.js",
+    "file": "write-placid/_next/static/chunks/TypographyGuards-DkVBdDjX.js",
     "name": "TypographyGuards",
     "src": "app/TypographyGuards.tsx",
     "isDynamicEntry": true,
     "imports": [
-      "_rolldown-runtime-hePW80VL.js",
-      "_framework-B8inxG-o.js"
+      "_rolldown-runtime-XKyaHtl9.js",
+      "_framework-CqfPQB6i.js"
     ]
   },
   "node_modules/vinext/dist/shims/internal/hybrid-client-route-owner.js": {
-    "file": "write-placid/_next/static/chunks/hybrid-client-route-owner-CduKvYg4.js",
+    "file": "write-placid/_next/static/chunks/hybrid-client-route-owner-BMF2d5Xw.js",
     "name": "hybrid-client-route-owner",
     "src": "node_modules/vinext/dist/shims/internal/hybrid-client-route-owner.js",
     "isDynamicEntry": true,
     "imports": [
-      "_vinext-Cm4YkMsN.js"
+      "_vinext-DKvdmvIw.js"
     ]
   },
   "node_modules/vinext/dist/shims/layout-segment-context.js": {
-    "file": "write-placid/_next/static/chunks/layout-segment-context-Lbifpu_V.js",
+    "file": "write-placid/_next/static/chunks/layout-segment-context-fpx7H6FV.js",
     "name": "layout-segment-context",
     "src": "node_modules/vinext/dist/shims/layout-segment-context.js",
     "isDynamicEntry": true,
     "imports": [
-      "_rolldown-runtime-hePW80VL.js",
-      "_framework-B8inxG-o.js",
-      "_vinext-Cm4YkMsN.js"
+      "_rolldown-runtime-XKyaHtl9.js",
+      "_vinext-DKvdmvIw.js",
+      "_framework-CqfPQB6i.js"
     ]
   },
   "node_modules/vinext/dist/shims/link.js": {
-    "file": "write-placid/_next/static/chunks/link-DBMt9tv1.js",
+    "file": "write-placid/_next/static/chunks/link-DwP6s6Hf.js",
     "name": "link",
     "src": "node_modules/vinext/dist/shims/link.js",
     "isDynamicEntry": true,
     "imports": [
-      "_rolldown-runtime-hePW80VL.js",
-      "_framework-B8inxG-o.js",
-      "_vinext-Cm4YkMsN.js"
+      "_rolldown-runtime-XKyaHtl9.js",
+      "_vinext-DKvdmvIw.js",
+      "_framework-CqfPQB6i.js"
     ],
     "dynamicImports": [
-      "_vinext-Cm4YkMsN.js"
+      "_vinext-DKvdmvIw.js"
     ]
   },
   "virtual:vinext-app-browser-entry": {
-    "file": "write-placid/_next/static/chunks/index-C-hoMAfX.js",
+    "file": "write-placid/_next/static/chunks/index-DLkbNJVr.js",
     "name": "index",
     "src": "virtual:vinext-app-browser-entry",
     "isEntry": true,
     "imports": [
-      "_rolldown-runtime-hePW80VL.js",
-      "_framework-B8inxG-o.js",
-      "_vinext-Cm4YkMsN.js"
+      "_rolldown-runtime-XKyaHtl9.js",
+      "_framework-CqfPQB6i.js",
+      "_vinext-DKvdmvIw.js"
     ],
     "dynamicImports": [
       "app/Footer.tsx",
-      "_vinext-Cm4YkMsN.js",
+      "_vinext-DKvdmvIw.js",
       "node_modules/vinext/dist/shims/layout-segment-context.js",
       "../../packages/core/dist/reader/ScrollFadeImage.js",
       "node_modules/vinext/dist/shims/link.js",
