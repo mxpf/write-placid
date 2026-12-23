@@ -39,7 +39,11 @@ test("failure to store operational evidence does not block reconciliation", asyn
 async function builtWorkerText(entry, seen = new Set()) {
   if (seen.has(entry.href)) return "";
   seen.add(entry.href);
-  const text = await readFile(entry, "utf8");
+  // Some imports are supplied at deploy time and have no file in the build.
+  const text = await readFile(entry, "utf8").catch(error => {
+    if (error.code === "ENOENT") return "";
+    throw error;
+  });
   const imports = [...text.matchAll(/from\s*"(\.{1,2}\/[^"]+\.js)"/g)].map(match => new URL(match[1], entry));
   const chunks = await Promise.all(imports.map(url => builtWorkerText(url, seen)));
   return text + chunks.join("");
